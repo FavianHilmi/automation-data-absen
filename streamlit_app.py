@@ -12,7 +12,7 @@ import streamlit.components.v1 as components
 from bs4 import BeautifulSoup
 
 st.set_page_config(
-    page_title="AbsenFlow | Otomatisasi Absensi & Potongan Gaji",
+    page_title="AbsenFlow | Absensi & Potongan Gaji",
     page_icon="AF",
     layout="wide",
     initial_sidebar_state="collapsed",
@@ -56,15 +56,11 @@ def normalize_employee_df(df_raw: pd.DataFrame) -> tuple[pd.DataFrame | None, st
     df.columns = [str(col).strip() for col in df.columns]
     missing = [col for col in REQUIRED_COLUMNS if col not in df.columns]
     if missing:
-        return (
-            None,
-            f"Kolom wajib belum lengkap: {', '.join(missing)}. "
-            f"Pastikan file Excel memiliki kolom: {', '.join(REQUIRED_COLUMNS)}.",
-        )
+        return None, f"Kolom belum lengkap: {', '.join(missing)}."
 
     df = df[REQUIRED_COLUMNS].dropna(how="all").reset_index(drop=True)
     if df.empty:
-        return None, "File Excel tidak berisi baris data pegawai. Isi minimal 1 pegawai lalu unggah kembali."
+        return None, "File Excel kosong. Isi minimal 1 baris pegawai."
 
     df["Nama_Pegawai"] = df["Nama_Pegawai"].astype(str).str.strip()
     df["ID_Pegawai"] = df["ID_Pegawai"].astype(str).str.strip()
@@ -331,13 +327,11 @@ def inject_styles() -> None:
     --af-amber-bg: #FEF3C7;
     --af-blue-tint: #EFF6FF;
 }
-
 html, body, .stApp, [data-testid="stAppViewContainer"] {
     font-family: "Plus Jakarta Sans", system-ui, -apple-system, "Segoe UI", sans-serif !important;
     color: var(--af-ink) !important;
     background-color: var(--af-canvas) !important;
 }
-
 [data-testid="stSidebar"],
 [data-testid="collapsedControl"],
 [data-testid="stSidebarCollapsedControl"],
@@ -345,32 +339,26 @@ html, body, .stApp, [data-testid="stAppViewContainer"] {
 [data-testid="stToolbar"] {
     display: none !important;
 }
-
 header[data-testid="stHeader"] {
     background: transparent !important;
-    height: 0.25rem !important;
+    height: 0.2rem !important;
 }
-
 [data-testid="stAppViewContainer"] {
     overflow-x: hidden;
 }
-
 [data-testid="stVerticalBlock"],
 [data-testid="column"],
 [data-testid="stColumn"] {
     min-width: 0 !important;
 }
-
 .block-container,
 [data-testid="stMainBlockContainer"] {
-    max-width: 1200px !important;
-    padding-top: 1.1rem !important;
-    padding-bottom: 3rem !important;
-    padding-left: 1.5rem !important;
-    padding-right: 1.5rem !important;
+    max-width: 1180px !important;
+    padding-top: 0.9rem !important;
+    padding-bottom: 2.5rem !important;
+    padding-left: 1.4rem !important;
+    padding-right: 1.4rem !important;
 }
-
-/* Force readable dark ink on all native Streamlit widget text (resilient even if browser prefers dark) */
 [data-testid="stWidgetLabel"],
 [data-testid="stWidgetLabel"] p,
 [data-testid="stWidgetLabel"] label,
@@ -383,19 +371,15 @@ header[data-testid="stHeader"] {
 [data-testid="stExpander"] summary p {
     color: var(--af-ink) !important;
 }
-
 [data-testid="stWidgetLabel"] p {
-    font-size: 0.82rem !important;
+    font-size: 0.78rem !important;
     font-weight: 600 !important;
     color: var(--af-ink-secondary) !important;
 }
-
 [data-testid="stCaptionContainer"] p {
     color: var(--af-ink-muted) !important;
-    font-size: 0.82rem !important;
+    font-size: 0.78rem !important;
 }
-
-/* Base accessible interaction affordances (R-32, R-39) */
 button,
 a[href],
 summary,
@@ -408,13 +392,11 @@ input[type="radio"],
 [data-baseweb="select"] {
     cursor: pointer !important;
 }
-
 button:disabled,
 input:disabled,
 [aria-disabled="true"] {
     cursor: not-allowed !important;
 }
-
 button:focus-visible,
 a:focus-visible,
 input:focus-visible,
@@ -424,198 +406,180 @@ summary:focus-visible,
     outline: 2px solid var(--af-blue) !important;
     outline-offset: 2px !important;
 }
-
-/* Top Header Bar */
 .af-brand-wrap {
     display: flex;
     align-items: center;
-    gap: 12px;
-    padding: 4px 0;
+    gap: 10px;
 }
-
 .af-brand-text {
     display: flex;
     flex-direction: column;
-    line-height: 1.2;
+    line-height: 1.15;
 }
-
 .af-brand-name {
-    font-size: 1.18rem;
+    font-size: 1.12rem;
     font-weight: 800;
-    letter-spacing: -0.02em;
+    letter-spacing: -0.025em;
     color: var(--af-ink);
 }
-
 .af-brand-name span {
     color: var(--af-blue);
 }
-
 .af-brand-sub {
-    font-size: 0.78rem;
+    font-size: 0.74rem;
     font-weight: 500;
     color: var(--af-ink-muted);
 }
-
 .af-status-chip {
     display: inline-flex;
     align-items: center;
-    gap: 8px;
+    gap: 7px;
     min-height: 44px;
-    padding: 0 14px;
+    padding: 0 13px;
     border-radius: 10px;
     background: var(--af-surface);
     border: 1px solid var(--af-border);
-    font-size: 0.84rem;
+    font-size: 0.82rem;
     font-weight: 600;
     color: var(--af-ink);
     white-space: nowrap;
 }
-
 .af-status-dot {
     width: 8px;
     height: 8px;
     border-radius: 999px;
     flex-shrink: 0;
 }
-
 .af-dot-ready { background-color: #16A34A; }
 .af-dot-loaded { background-color: #1D4ED8; }
 .af-dot-error { background-color: #DC2626; }
-
-/* Hero Banner (single primary focal point & main elevation on page) */
 .af-hero {
     position: relative;
-    border-radius: 20px;
-    padding: 28px 32px;
+    border-radius: 18px;
+    padding: 22px 26px;
     background: linear-gradient(125deg, #1541A8 0%, #1E56D1 56%, #2563EB 100%);
     color: #FFFFFF !important;
-    box-shadow: 0 14px 32px -12px rgba(21, 65, 168, 0.36);
-    margin-top: 0.4rem;
-    margin-bottom: 1.35rem;
+    box-shadow: 0 12px 28px -12px rgba(21, 65, 168, 0.34);
+    margin-top: 0.25rem;
+    margin-bottom: 1.05rem;
     overflow: hidden;
 }
-
 .af-hero-wave {
     position: absolute;
-    right: 18px;
-    bottom: 8px;
-    width: 220px;
-    height: 64px;
+    right: 16px;
+    bottom: 6px;
+    width: 200px;
+    height: 56px;
     pointer-events: none;
-    opacity: 0.42;
+    opacity: 0.4;
 }
-
 .af-hero-grid {
     position: relative;
     z-index: 1;
     display: grid;
-    grid-template-columns: minmax(0, 1.35fr) minmax(0, 1fr);
-    gap: 24px;
+    grid-template-columns: minmax(0, 1.3fr) minmax(0, 1fr);
+    gap: 20px;
     align-items: center;
 }
-
 .af-hero h1 {
-    margin: 0 0 10px 0 !important;
-    font-size: clamp(1.48rem, 2.5vw, 2.12rem) !important;
+    margin: 0 0 6px 0 !important;
+    font-size: clamp(1.38rem, 2.2vw, 1.9rem) !important;
     font-weight: 800 !important;
-    line-height: 1.16 !important;
+    line-height: 1.15 !important;
     letter-spacing: -0.025em !important;
     color: #FFFFFF !important;
 }
-
 .af-hero p {
     margin: 0 !important;
-    font-size: clamp(0.88rem, 1.1vw, 0.96rem) !important;
-    line-height: 1.55 !important;
+    font-size: clamp(0.84rem, 1vw, 0.92rem) !important;
+    line-height: 1.48 !important;
     color: #E2EEFF !important;
-    max-width: 54ch;
+    max-width: 48ch;
 }
-
 .af-kpi-grid {
     display: grid;
     grid-template-columns: repeat(3, minmax(0, 1fr));
-    gap: 12px;
+    gap: 10px;
 }
-
-/* Only glassmorphism surface on the page (dose cap R-10) */
 .af-kpi-card {
     background: rgba(11, 31, 86, 0.36);
     backdrop-filter: blur(8px);
     -webkit-backdrop-filter: blur(8px);
     border: 1px solid rgba(255, 255, 255, 0.22);
-    border-radius: 14px;
-    padding: 14px 14px 13px 14px;
+    border-radius: 13px;
+    padding: 12px 13px;
     min-width: 0;
 }
-
+.af-kpi-head {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 6px;
+    margin-bottom: 6px;
+}
 .af-kpi-label {
-    font-size: 0.72rem;
+    font-size: 0.7rem;
     font-weight: 700;
     letter-spacing: 0.04em;
     text-transform: uppercase;
     color: #DCEAFE;
-    margin-bottom: 8px;
 }
-
+.af-kpi-ico {
+    color: #DCEAFE;
+    display: inline-flex;
+    flex-shrink: 0;
+}
 .af-kpi-value {
-    font-size: clamp(1.25rem, 1.9vw, 1.65rem);
+    font-size: clamp(1.18rem, 1.75vw, 1.52rem);
     font-weight: 800;
-    line-height: 1.15;
+    line-height: 1.12;
     color: #FFFFFF;
     font-variant-numeric: tabular-nums;
     word-break: break-word;
 }
-
 .af-kpi-value--accent {
     color: #BEF264;
 }
-
 .af-kpi-sub {
-    margin-top: 6px;
-    font-size: 0.76rem;
+    margin-top: 4px;
+    font-size: 0.73rem;
     font-weight: 500;
     color: #DCEAFE;
 }
-
-/* Targeted Workspace Cards ONLY (never accidental borders on regular columns) */
 [data-testid="stVerticalBlockBorderWrapper"]:has(> div > [data-testid="stVerticalBlock"] > .element-container .af-card-outer),
 [data-testid="stVerticalBlockBorderWrapper"]:has(> div > [data-testid="stVerticalBlock"] > .stElementContainer .af-card-outer) {
     background-color: var(--af-surface) !important;
     border: 1px solid var(--af-border) !important;
     border-radius: 16px !important;
-    padding: 20px 22px !important;
+    padding: 16px 18px !important;
     box-shadow: 0 1px 3px rgba(15, 23, 42, 0.04) !important;
 }
-
 [data-testid="stVerticalBlockBorderWrapper"]:has(> div > [data-testid="stVerticalBlock"] > .element-container .af-card-inset),
 [data-testid="stVerticalBlockBorderWrapper"]:has(> div > [data-testid="stVerticalBlock"] > .stElementContainer .af-card-inset) {
     background-color: var(--af-inset) !important;
     border: 1px solid var(--af-border) !important;
-    border-radius: 12px !important;
-    padding: 12px 14px !important;
+    border-radius: 11px !important;
+    padding: 10px 12px 14px 12px !important;
     box-shadow: none !important;
 }
-
 .af-card-head {
     display: flex;
     align-items: center;
     justify-content: space-between;
-    gap: 12px;
-    margin-bottom: 6px;
+    gap: 10px;
+    margin-bottom: 2px;
     flex-wrap: wrap;
 }
-
 .af-card-title-group {
     display: flex;
     align-items: center;
-    gap: 10px;
+    gap: 9px;
     min-width: 0;
 }
-
 .af-card-icon {
-    width: 34px;
-    height: 34px;
-    border-radius: 10px;
+    width: 30px;
+    height: 30px;
+    border-radius: 9px;
     background: var(--af-blue-tint);
     color: var(--af-blue);
     display: inline-flex;
@@ -623,41 +587,42 @@ summary:focus-visible,
     justify-content: center;
     flex-shrink: 0;
 }
-
 .af-card-icon--lime {
     background: #ECFCCB;
     color: #365314;
 }
-
 .af-card-title {
     margin: 0 !important;
-    font-size: 1.02rem !important;
+    font-size: 0.98rem !important;
     font-weight: 700 !important;
     color: var(--af-ink) !important;
-    line-height: 1.3 !important;
+    line-height: 1.25 !important;
 }
-
-.af-card-sub {
-    margin: 2px 0 0 0 !important;
-    font-size: 0.82rem !important;
-    color: var(--af-ink-muted) !important;
-    line-height: 1.4 !important;
-}
-
 .af-tag {
     display: inline-flex;
     align-items: center;
-    padding: 5px 10px;
-    border-radius: 8px;
-    font-size: 0.75rem;
+    gap: 5px;
+    padding: 4px 9px;
+    border-radius: 7px;
+    font-size: 0.72rem;
     font-weight: 700;
     background: var(--af-blue-tint);
     color: #1E40AF;
     white-space: nowrap;
 }
-
+.af-count-tag {
+    display: inline-flex;
+    align-items: center;
+    padding: 3px 8px;
+    border-radius: 7px;
+    font-size: 0.72rem;
+    font-weight: 700;
+    background: #F1F5F9;
+    color: #334155;
+    font-variant-numeric: tabular-nums;
+}
 .af-rule-label {
-    font-size: 0.81rem;
+    font-size: 0.78rem;
     font-weight: 700;
     color: var(--af-ink);
     margin-bottom: 2px;
@@ -665,30 +630,41 @@ summary:focus-visible,
     overflow: hidden;
     text-overflow: ellipsis;
 }
-
 .af-rule-help {
-    font-size: 0.74rem;
+    font-size: 0.72rem;
     color: var(--af-ink-muted) !important;
     margin-top: 2px;
-    line-height: 1.35;
-    min-height: 2.05rem;
+    margin-bottom: 4px;
+    line-height: 1.3;
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
 }
-
-/* File Uploader Dropzone (explicit light palette + readable ink) */
+.af-col-hint {
+    display: flex;
+    align-items: center;
+    gap: 6px;
+    font-size: 0.72rem;
+    color: var(--af-ink-muted);
+    margin-top: 2px;
+    line-height: 1.35;
+}
+.af-col-hint svg {
+    flex-shrink: 0;
+    color: var(--af-blue);
+}
 [data-testid="stFileUploaderDropzone"] {
     background-color: var(--af-inset) !important;
     border: 1.5px dashed var(--af-border-input) !important;
-    border-radius: 12px !important;
-    padding: 16px !important;
+    border-radius: 11px !important;
+    padding: 13px 14px !important;
     color: var(--af-ink) !important;
     transition: border-color 150ms ease, background-color 150ms ease;
 }
-
 [data-testid="stFileUploaderDropzone"]:hover {
     border-color: var(--af-blue) !important;
     background-color: #EFF6FF !important;
 }
-
 [data-testid="stFileUploaderDropzone"] span,
 [data-testid="stFileUploaderDropzone"] small,
 [data-testid="stFileUploaderDropzone"] p,
@@ -696,12 +672,10 @@ summary:focus-visible,
 [data-testid="stFileUploaderDropzoneInstructions"] span {
     color: var(--af-ink-secondary) !important;
 }
-
 [data-testid="stFileUploaderDropzone"] svg {
     fill: var(--af-blue) !important;
     color: var(--af-blue) !important;
 }
-
 [data-testid="stFileUploaderDropzone"] button {
     min-height: 44px !important;
     background-color: #FFFFFF !important;
@@ -709,116 +683,97 @@ summary:focus-visible,
     border: 1px solid var(--af-border-input) !important;
     border-radius: 9px !important;
     font-weight: 600 !important;
-    padding: 0 14px !important;
+    padding: 0 13px !important;
 }
-
 [data-testid="stFileUploaderDropzone"] button:hover {
     background-color: #EFF6FF !important;
     border-color: var(--af-blue) !important;
-    color: var(--af-ink) !important;
 }
-
-/* Inputs, Selects & Number Steppers (clean light surfaces + 3:1 borders) */
 [data-baseweb="input"],
 [data-baseweb="base-input"],
 [data-baseweb="select"] > div {
     background-color: #FFFFFF !important;
     border-color: var(--af-border-input) !important;
-    border-radius: 10px !important;
+    border-radius: 9px !important;
     color: var(--af-ink) !important;
 }
-
 [data-baseweb="select"] svg {
     fill: var(--af-ink-secondary) !important;
 }
-
 .stNumberInput input,
 .stTextInput input {
-    min-height: 42px !important;
+    min-height: 40px !important;
     color: var(--af-ink) !important;
     background-color: #FFFFFF !important;
     font-variant-numeric: tabular-nums;
     -webkit-text-fill-color: var(--af-ink) !important;
 }
-
 .stTextInput input::placeholder {
     color: var(--af-ink-muted) !important;
     opacity: 1 !important;
     -webkit-text-fill-color: var(--af-ink-muted) !important;
 }
-
 .stNumberInput button,
 [data-testid="stNumberInputStepDown"],
 [data-testid="stNumberInputStepUp"] {
     background-color: #F1F5F9 !important;
     color: var(--af-ink) !important;
     border-color: var(--af-border) !important;
-    min-height: 42px !important;
-    min-width: 34px !important;
+    min-height: 40px !important;
+    min-width: 32px !important;
 }
-
 .stNumberInput button:hover,
 [data-testid="stNumberInputStepDown"]:hover,
 [data-testid="stNumberInputStepUp"]:hover {
     background-color: #E2E8F0 !important;
-    color: var(--af-ink) !important;
 }
-
 .stNumberInput button svg {
     fill: var(--af-ink) !important;
 }
-
-/* Expander clean light styling */
 [data-testid="stExpander"] {
     background-color: var(--af-inset) !important;
     border: 1px solid var(--af-border) !important;
-    border-radius: 10px !important;
+    border-radius: 9px !important;
 }
-
 [data-testid="stExpander"] summary {
-    min-height: 44px !important;
+    min-height: 40px !important;
     display: flex !important;
     align-items: center !important;
+    font-size: 0.82rem !important;
+    font-weight: 600 !important;
 }
-
 [data-testid="stExpander"] svg {
     fill: var(--af-ink-secondary) !important;
     color: var(--af-ink-secondary) !important;
 }
-
-/* Radio as Clean Segmented Pill Options */
 [data-testid="stRadio"] > div[role="radiogroup"] {
-    gap: 8px;
-    flex-wrap: wrap;
+    gap: 6px;
+    flex-wrap: nowrap;
 }
-
 [data-testid="stRadio"] div[role="radiogroup"] label {
     background: var(--af-inset) !important;
     border: 1px solid var(--af-border-input) !important;
     border-radius: 9px !important;
-    padding: 7px 12px !important;
-    min-height: 44px !important;
+    padding: 5px 10px !important;
+    min-height: 40px !important;
     display: inline-flex !important;
     align-items: center !important;
+    white-space: nowrap !important;
     transition: border-color 140ms ease, background-color 140ms ease;
 }
-
 [data-testid="stRadio"] div[role="radiogroup"] label:hover {
     border-color: var(--af-blue) !important;
     background: var(--af-blue-tint) !important;
 }
-
-/* Buttons: min 44px tap targets + clear hierarchy + high contrast */
 .stButton > button,
 .stDownloadButton > button {
     min-height: 44px !important;
     border-radius: 10px !important;
     font-weight: 700 !important;
-    font-size: 0.87rem !important;
-    padding: 0.5rem 0.95rem !important;
+    font-size: 0.85rem !important;
+    padding: 0.45rem 0.9rem !important;
     transition: background-color 150ms ease, border-color 150ms ease;
 }
-
 .stButton > button[kind="secondary"],
 .stButton > button[data-testid="baseButton-secondary"],
 .stButton > button[data-testid="stBaseButton-secondary"],
@@ -827,24 +782,19 @@ summary:focus-visible,
     color: var(--af-ink) !important;
     border: 1px solid var(--af-border-input) !important;
 }
-
 .stButton > button[kind="secondary"] p,
 .stButton > button[data-testid="baseButton-secondary"] p,
 .stButton > button[data-testid="stBaseButton-secondary"] p,
 .stDownloadButton > button p {
     color: var(--af-ink) !important;
 }
-
 .stButton > button[kind="secondary"]:hover,
 .stButton > button[data-testid="baseButton-secondary"]:hover,
 .stButton > button[data-testid="stBaseButton-secondary"]:hover,
 .stDownloadButton > button:hover {
     background-color: #F1F5F9 !important;
     border-color: var(--af-blue) !important;
-    color: var(--af-ink) !important;
 }
-
-/* Primary CTA: AbsenFlow Lime (#84CC16, ink #0F2406 = 8.34:1) */
 .stButton > button[kind="primary"],
 .stButton > button[data-testid="baseButton-primary"],
 .stButton > button[data-testid="stBaseButton-primary"] {
@@ -852,63 +802,45 @@ summary:focus-visible,
     color: var(--af-lime-ink) !important;
     border: 1px solid #65A30D !important;
 }
-
 .stButton > button[kind="primary"] p,
 .stButton > button[data-testid="baseButton-primary"] p,
 .stButton > button[data-testid="stBaseButton-primary"] p {
     color: var(--af-lime-ink) !important;
 }
-
 .stButton > button[kind="primary"]:hover,
 .stButton > button[data-testid="baseButton-primary"]:hover,
 .stButton > button[data-testid="stBaseButton-primary"]:hover {
     background-color: var(--af-lime-hover) !important;
     border-color: #4D7C0F !important;
 }
-
-.stButton > button[kind="primary"]:active,
-.stButton > button[data-testid="baseButton-primary"]:active,
-.stButton > button[data-testid="stBaseButton-primary"]:active {
-    background-color: #65A30D !important;
-}
-
-/* Institutional Blue Action Button */
 .element-container:has(.af-btn-blue) + .element-container button,
 .stElementContainer:has(.af-btn-blue) + .stElementContainer button {
     background-color: var(--af-blue) !important;
     color: #FFFFFF !important;
     border: 1px solid var(--af-blue-dark) !important;
 }
-
 .element-container:has(.af-btn-blue) + .element-container button p,
 .stElementContainer:has(.af-btn-blue) + .stElementContainer button p {
     color: #FFFFFF !important;
 }
-
 .element-container:has(.af-btn-blue) + .element-container button:hover,
 .stElementContainer:has(.af-btn-blue) + .stElementContainer button:hover {
     background-color: var(--af-blue-hover) !important;
 }
-
-/* Subtle Danger Button */
 .element-container:has(.af-btn-danger) + .element-container button,
 .stElementContainer:has(.af-btn-danger) + .stElementContainer button {
     color: var(--af-red) !important;
     border-color: #DC2626 !important;
     background-color: #FFFFFF !important;
 }
-
 .element-container:has(.af-btn-danger) + .element-container button p,
 .stElementContainer:has(.af-btn-danger) + .stElementContainer button p {
     color: var(--af-red) !important;
 }
-
 .element-container:has(.af-btn-danger) + .element-container button:hover,
 .stElementContainer:has(.af-btn-danger) + .stElementContainer button:hover {
     background-color: var(--af-red-bg) !important;
 }
-
-/* Readable Disabled State (>= 4.5:1: #334155 on #E2E8F0 = 7.7:1) */
 .stButton > button:disabled,
 .stDownloadButton > button:disabled,
 .element-container:has(.af-btn-blue) + .element-container button:disabled,
@@ -920,7 +852,6 @@ summary:focus-visible,
     color: #334155 !important;
     border-color: #94A3B8 !important;
 }
-
 .stButton > button:disabled p,
 .stDownloadButton > button:disabled p,
 .element-container:has(.af-btn-blue) + .element-container button:disabled p,
@@ -929,7 +860,6 @@ summary:focus-visible,
 .stElementContainer:has(.af-btn-danger) + .stElementContainer button:disabled p {
     color: #334155 !important;
 }
-
 .af-marker-zero {
     display: block;
     height: 0;
@@ -937,16 +867,12 @@ summary:focus-visible,
     padding: 0;
     overflow: hidden;
 }
-
-/* Remove vertical gap caused by zero-height marker elements */
 .element-container:has(.af-marker-zero),
 .stElementContainer:has(.af-marker-zero) {
     margin-bottom: -1rem !important;
     height: 0 !important;
     overflow: hidden !important;
 }
-
-/* Employee Queue & Recap Table */
 .af-table-scroll {
     width: 100%;
     max-width: 100%;
@@ -955,164 +881,158 @@ summary:focus-visible,
     border: 1px solid var(--af-border);
     border-radius: 12px;
     background: var(--af-surface);
-    margin-top: 8px;
+    margin-top: 6px;
 }
-
 table.af-table {
     width: 100%;
     border-collapse: collapse;
-    font-size: 0.87rem;
+    font-size: 0.85rem;
     text-align: left;
 }
-
 table.af-table thead th {
     background: var(--af-inset);
     color: var(--af-ink-secondary);
-    font-size: 0.73rem;
+    font-size: 0.71rem;
     font-weight: 700;
     letter-spacing: 0.04em;
     text-transform: uppercase;
-    padding: 12px 14px;
+    padding: 10px 14px;
     border-bottom: 1px solid var(--af-border);
     white-space: nowrap;
 }
-
 table.af-table tbody td {
-    padding: 13px 14px;
+    padding: 11px 14px;
     border-bottom: 1px solid #EEF2F8;
     vertical-align: middle;
     color: var(--af-ink);
     font-variant-numeric: tabular-nums;
 }
-
 table.af-table tbody tr:last-child td {
     border-bottom: none;
 }
-
 table.af-table tbody tr:hover {
     background: #F8FBFF;
 }
-
 .af-emp-name {
     font-weight: 700;
     color: var(--af-ink);
-    line-height: 1.3;
+    line-height: 1.25;
 }
-
 .af-emp-id {
-    font-size: 0.75rem;
+    font-size: 0.73rem;
     color: var(--af-ink-muted);
     margin-top: 2px;
-    word-break: break-all;
+    max-width: 240px;
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
 }
-
 .af-chips {
     display: inline-flex;
     flex-wrap: wrap;
     gap: 5px;
 }
-
 .af-chip {
     display: inline-flex;
     align-items: center;
+    gap: 4px;
     padding: 3px 8px;
     border-radius: 6px;
-    font-size: 0.75rem;
+    font-size: 0.74rem;
     font-weight: 700;
     font-variant-numeric: tabular-nums;
 }
-
 .af-chip-green { background: var(--af-green-bg); color: var(--af-green); }
 .af-chip-red { background: var(--af-red-bg); color: var(--af-red); }
 .af-chip-amber { background: var(--af-amber-bg); color: var(--af-amber); }
 .af-chip-blue { background: var(--af-blue-tint); color: #1E40AF; }
-.af-chip-neutral { background: #F1F5F9; color: #334155; }
-
 .af-deduction-val {
     font-weight: 800;
     color: var(--af-red);
 }
-
 .af-deduction-zero {
     font-weight: 700;
     color: var(--af-green);
 }
-
 .af-status-badge {
     display: inline-flex;
     align-items: center;
-    gap: 6px;
-    padding: 4px 10px;
+    gap: 5px;
+    padding: 4px 9px;
     border-radius: 8px;
-    font-size: 0.76rem;
+    font-size: 0.74rem;
     font-weight: 700;
     white-space: nowrap;
 }
-
 .af-badge-wait { background: #F1F5F9; color: #334155; }
 .af-badge-ok { background: var(--af-green-bg); color: var(--af-green); }
 .af-badge-err { background: var(--af-red-bg); color: var(--af-red); }
-
-/* Honest Empty State */
 .af-empty-state {
     border: 1px dashed var(--af-border-input);
     border-radius: 12px;
     background: var(--af-inset);
-    padding: 28px 20px;
+    padding: 22px 16px;
     text-align: center;
-    margin-top: 8px;
+    margin-top: 6px;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 6px;
 }
-
+.af-empty-ico {
+    width: 36px;
+    height: 36px;
+    border-radius: 10px;
+    background: var(--af-blue-tint);
+    color: var(--af-blue);
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+}
 .af-empty-title {
-    font-size: 0.96rem;
+    font-size: 0.9rem;
     font-weight: 700;
     color: var(--af-ink) !important;
-    margin: 0 0 6px 0;
+    margin: 0;
 }
-
 .af-empty-desc {
-    font-size: 0.85rem;
-    color: var(--af-ink-secondary) !important;
-    margin: 0 auto;
-    max-width: 54ch;
-    line-height: 1.5;
+    font-size: 0.8rem;
+    color: var(--af-ink-muted) !important;
+    margin: 0;
 }
-
 .af-meta-strip {
     display: flex;
     flex-wrap: wrap;
     align-items: center;
-    gap: 8px;
-    margin: 6px 0 2px 0;
+    gap: 7px;
+    margin-top: 2px;
 }
-
 .af-meta-pill {
     display: inline-flex;
     align-items: center;
-    padding: 5px 10px;
-    border-radius: 8px;
+    gap: 5px;
+    padding: 4px 9px;
+    border-radius: 7px;
     background: var(--af-inset);
     border: 1px solid var(--af-border);
-    font-size: 0.78rem;
+    font-size: 0.74rem;
     font-weight: 600;
     color: var(--af-ink-secondary);
 }
-
-/* Tablet / Small Laptop State (640px - 1023px): stack the main 2-card row cleanly so controls never squish */
 @media (max-width: 1023px) {
     .af-hero {
-        padding: 22px 22px;
+        padding: 18px 20px;
     }
     .af-hero-grid {
         grid-template-columns: 1fr;
-        gap: 18px;
+        gap: 14px;
     }
     .af-kpi-grid {
         grid-template-columns: repeat(3, minmax(0, 1fr));
     }
     [data-testid="stHorizontalBlock"]:has(.af-workspace-split) {
         flex-direction: column !important;
-        gap: 1rem !important;
+        gap: 0.85rem !important;
     }
     [data-testid="stHorizontalBlock"]:has(.af-workspace-split) > [data-testid="column"],
     [data-testid="stHorizontalBlock"]:has(.af-workspace-split) > [data-testid="stColumn"] {
@@ -1120,27 +1040,25 @@ table.af-table tbody tr:hover {
         flex: 1 1 100% !important;
     }
 }
-
-/* Mobile State (< 640px): deliberate mobile card reflow with zero horizontal overflow */
 @media (max-width: 639px) {
     .block-container,
     [data-testid="stMainBlockContainer"] {
-        padding-top: 0.75rem !important;
-        padding-left: 0.85rem !important;
-        padding-right: 0.85rem !important;
-        padding-bottom: 2.25rem !important;
+        padding-top: 0.7rem !important;
+        padding-left: 0.8rem !important;
+        padding-right: 0.8rem !important;
+        padding-bottom: 2rem !important;
     }
     .af-hero {
-        padding: 18px 16px;
-        border-radius: 16px;
+        padding: 16px 15px;
+        border-radius: 15px;
     }
     .af-kpi-grid {
         grid-template-columns: 1fr;
-        gap: 10px;
+        gap: 8px;
     }
     [data-testid="stVerticalBlockBorderWrapper"]:has(> div > [data-testid="stVerticalBlock"] > .element-container .af-card-outer),
     [data-testid="stVerticalBlockBorderWrapper"]:has(> div > [data-testid="stVerticalBlock"] > .stElementContainer .af-card-outer) {
-        padding: 14px 14px !important;
+        padding: 13px 13px !important;
         border-radius: 14px !important;
     }
     .af-status-chip {
@@ -1149,14 +1067,13 @@ table.af-table tbody tr:hover {
     }
     [data-testid="stHorizontalBlock"] {
         flex-direction: column !important;
-        gap: 0.65rem !important;
+        gap: 0.6rem !important;
     }
     [data-testid="stHorizontalBlock"] > [data-testid="column"],
     [data-testid="stHorizontalBlock"] > [data-testid="stColumn"] {
         width: 100% !important;
         flex: 1 1 100% !important;
     }
-    /* Reflow queue table into clean stacked mobile cards (zero horizontal overflow) */
     .af-table-scroll {
         border: none;
         background: transparent;
@@ -1178,14 +1095,14 @@ table.af-table tbody tr:hover {
         border: 1px solid var(--af-border);
         border-radius: 12px;
         padding: 10px 12px;
-        margin-bottom: 10px;
+        margin-bottom: 9px;
     }
     table.af-table tbody td {
         display: flex;
         justify-content: space-between;
         align-items: center;
         gap: 10px;
-        padding: 7px 0;
+        padding: 6px 0;
         border-bottom: 1px solid #EEF2F8;
         text-align: right;
     }
@@ -1200,7 +1117,7 @@ table.af-table tbody tr:hover {
     }
     table.af-table tbody td:not(:first-child)::before {
         content: attr(data-label);
-        font-size: 0.72rem;
+        font-size: 0.7rem;
         font-weight: 700;
         text-transform: uppercase;
         letter-spacing: 0.03em;
@@ -1209,7 +1126,6 @@ table.af-table tbody tr:hover {
         flex-shrink: 0;
     }
 }
-
 @media (prefers-reduced-motion: reduce) {
     *, *::before, *::after {
         transition: none !important;
@@ -1229,23 +1145,23 @@ def render_top_bar(
 ) -> None:
     if has_errors:
         dot_cls = "af-dot-error"
-        status_label = f"Perlu Cek ({len(st.session_state.last_run_errors)} gagal)"
+        status_label = f"{len(st.session_state.last_run_errors)} Gagal"
     elif st.session_state.download_results or st.session_state.raw_attendance:
         dot_cls = "af-dot-ready"
-        status_label = "Proses Selesai"
+        status_label = "Selesai"
     elif queue_df is not None and not queue_df.empty:
         dot_cls = "af-dot-loaded"
-        status_label = f"{len(queue_df)} Pegawai Siap"
+        status_label = f"{len(queue_df)} Pegawai"
     else:
         dot_cls = "af-dot-ready"
-        status_label = "Sistem Siap"
+        status_label = "Siap"
 
-    col_brand, col_status, col_export = st.columns([5.5, 2.3, 2.2], vertical_alignment="center")
+    col_brand, col_status, col_export = st.columns([6.2, 1.8, 2.0], vertical_alignment="center")
 
     with col_brand:
         st.markdown(
             '<div class="af-brand-wrap">'
-            '<svg width="38" height="38" viewBox="0 0 38 38" fill="none" xmlns="http://www.w3.org/2000/svg" aria-hidden="true">'
+            '<svg width="36" height="36" viewBox="0 0 38 38" fill="none" xmlns="http://www.w3.org/2000/svg" aria-hidden="true">'
             '<rect width="38" height="38" rx="10" fill="#1D4ED8"/>'
             '<rect x="9" y="9" width="16" height="20" rx="3" fill="#FFFFFF" fill-opacity="0.95"/>'
             '<rect x="12.5" y="13.5" width="9" height="2.2" rx="1.1" fill="#1D4ED8"/>'
@@ -1256,25 +1172,25 @@ def render_top_bar(
             "</svg>"
             '<div class="af-brand-text">'
             '<div class="af-brand-name">absen<span>flow</span></div>'
-            '<div class="af-brand-sub">Automation &amp; Rekap Absensi</div>'
+            '<div class="af-brand-sub">Absensi &amp; Potongan</div>'
             "</div></div>",
             unsafe_allow_html=True,
         )
 
     with col_status:
         st.markdown(
-            f'<div style="display:flex;justify-content:flex-end;">'
-            f'<div class="af-status-chip" role="status">'
+            '<div style="display:flex;justify-content:flex-end;">'
+            '<div class="af-status-chip" role="status">'
             f'<span class="af-status-dot {dot_cls}" aria-hidden="true"></span>'
             f"<span>{html.escape(status_label)}</span>"
-            f"</div></div>",
+            "</div></div>",
             unsafe_allow_html=True,
         )
 
     with col_export:
         if recap_excel_bytes is not None:
             st.download_button(
-                label="Ekspor Rekap Excel",
+                label="Ekspor Excel",
                 data=recap_excel_bytes,
                 file_name=recap_filename,
                 mime="application/vnd.openxmlformats-officedocument.spreadsheetml.sheet",
@@ -1283,10 +1199,10 @@ def render_top_bar(
             )
         else:
             st.button(
-                label="Ekspor Rekap Excel",
+                label="Ekspor Excel",
                 disabled=True,
                 use_container_width=True,
-                help="Jalankan Hitung Potongan terlebih dahulu untuk mengekspor rekap Excel.",
+                help="Tersedia setelah Hitung Potongan selesai.",
                 key="top_export_disabled",
             )
 
@@ -1301,49 +1217,69 @@ def render_hero(
 ) -> None:
     if total_antrean == 0:
         antrean_val = "0"
-        antrean_sub = "Belum ada data"
-    elif process_mode == "Terpilih (Selective)":
+        antrean_sub = "Kosong"
+    elif process_mode == "Terpilih":
         antrean_val = f"{selected_count}/{total_antrean}"
-        antrean_sub = "Pegawai dipilih"
+        antrean_sub = "Dipilih"
     else:
         antrean_val = str(total_antrean)
-        antrean_sub = "Pegawai di antrean"
+        antrean_sub = "Pegawai"
 
     if employee_stats:
         total_pct = sum(s["total_potongan"] for s in employee_stats.values())
         affected = sum(1 for s in employee_stats.values() if s["total_potongan"] > 0)
         potongan_val = f"{total_pct:.2f}%"
-        potongan_sub = f"{affected} dari {len(employee_stats)} pegawai"
+        potongan_sub = f"{affected}/{len(employee_stats)} kena"
     else:
         potongan_val = "0.00%"
-        potongan_sub = "Belum dihitung"
+        potongan_sub = "Total"
+
+    ico_users = (
+        '<svg width="14" height="14" viewBox="0 0 20 20" fill="none" xmlns="http://www.w3.org/2000/svg" aria-hidden="true">'
+        '<circle cx="7.5" cy="6.5" r="3" stroke="currentColor" stroke-width="1.7"/>'
+        '<path d="M2.5 16C2.5 13.5 4.7 12 7.5 12C10.3 12 12.5 13.5 12.5 16" stroke="currentColor" stroke-width="1.7" stroke-linecap="round"/>'
+        '<circle cx="14" cy="7.5" r="2.2" stroke="currentColor" stroke-width="1.5"/>'
+        '<path d="M14.5 12.2C16.3 12.5 17.5 13.8 17.5 15.8" stroke="currentColor" stroke-width="1.5" stroke-linecap="round"/>'
+        "</svg>"
+    )
+    ico_file = (
+        '<svg width="14" height="14" viewBox="0 0 20 20" fill="none" xmlns="http://www.w3.org/2000/svg" aria-hidden="true">'
+        '<path d="M5 3.5H11.5L15.5 7.5V16.5H5V3.5Z" stroke="currentColor" stroke-width="1.7" stroke-linejoin="round"/>'
+        '<path d="M11.5 3.5V7.5H15.5" stroke="currentColor" stroke-width="1.7" stroke-linejoin="round"/>'
+        "</svg>"
+    )
+    ico_pct = (
+        '<svg width="14" height="14" viewBox="0 0 20 20" fill="none" xmlns="http://www.w3.org/2000/svg" aria-hidden="true">'
+        '<path d="M3 13.5L7.5 9L11 12.5L17 6.5" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"/>'
+        '<path d="M13 6.5H17V10.5" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"/>'
+        "</svg>"
+    )
 
     hero_html = (
         '<section class="af-hero" aria-label="Ringkasan Otomatisasi Absensi">'
-        '<svg class="af-hero-wave" viewBox="0 0 220 64" fill="none" xmlns="http://www.w3.org/2000/svg" aria-hidden="true">'
-        '<path d="M4 54L56 36L104 44L154 22L214 8" stroke="#84CC16" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"/>'
-        '<circle cx="154" cy="22" r="4" fill="#BEF264"/>'
-        '<circle cx="214" cy="8" r="4" fill="#BEF264"/>'
+        '<svg class="af-hero-wave" viewBox="0 0 200 56" fill="none" xmlns="http://www.w3.org/2000/svg" aria-hidden="true">'
+        '<path d="M4 48L52 32L96 39L142 19L194 7" stroke="#84CC16" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"/>'
+        '<circle cx="142" cy="19" r="3.5" fill="#BEF264"/>'
+        '<circle cx="194" cy="7" r="3.5" fill="#BEF264"/>'
         "</svg>"
         '<div class="af-hero-grid">'
         "<div>"
-        "<h1>Otomatisasi Absensi &amp; Potongan Gaji</h1>"
-        "<p>Unggah template Excel pegawai untuk mengunduh laporan PDF atau XLS dari Teko-Cak Surabaya, "
-        "lalu hitung potongan persentase secara otomatis sesuai aturan yang berlaku.</p>"
+        "<h1>Otomatisasi Absensi &amp; Potongan</h1>"
+        "<p>Unggah Excel pegawai, unduh laporan PDF/XLS, dan hitung potongan otomatis.</p>"
         "</div>"
         '<div class="af-kpi-grid">'
         '<div class="af-kpi-card">'
-        '<div class="af-kpi-label">Antrean</div>'
+        f'<div class="af-kpi-head"><span class="af-kpi-label">Antrean</span><span class="af-kpi-ico">{ico_users}</span></div>'
         f'<div class="af-kpi-value">{html.escape(antrean_val)}</div>'
         f'<div class="af-kpi-sub">{html.escape(antrean_sub)}</div>'
         "</div>"
         '<div class="af-kpi-card">'
-        f'<div class="af-kpi-label">{html.escape(file_type.upper())}</div>'
+        f'<div class="af-kpi-head"><span class="af-kpi-label">{html.escape(file_type.upper())}</span><span class="af-kpi-ico">{ico_file}</span></div>'
         f'<div class="af-kpi-value af-kpi-value--accent">{downloaded_count}</div>'
         '<div class="af-kpi-sub">Terunduh</div>'
         "</div>"
         '<div class="af-kpi-card">'
-        '<div class="af-kpi-label">Total Potongan</div>'
+        f'<div class="af-kpi-head"><span class="af-kpi-label">Potongan</span><span class="af-kpi-ico">{ico_pct}</span></div>'
         f'<div class="af-kpi-value">{html.escape(potongan_val)}</div>'
         f'<div class="af-kpi-sub">{html.escape(potongan_sub)}</div>'
         "</div>"
@@ -1361,7 +1297,30 @@ def render_recap_table(
     row_status: dict[str, str],
     row_error: dict[str, str],
 ) -> None:
-    # Build compact HTML without leading indentation so CommonMark never parses it as a code block
+    ico_clock = (
+        '<svg width="12" height="12" viewBox="0 0 16 16" fill="none" xmlns="http://www.w3.org/2000/svg" aria-hidden="true">'
+        '<circle cx="8" cy="8" r="6" stroke="currentColor" stroke-width="1.6"/>'
+        '<path d="M8 4.8V8L10.2 9.4" stroke="currentColor" stroke-width="1.6" stroke-linecap="round"/>'
+        "</svg>"
+    )
+    ico_ok = (
+        '<svg width="12" height="12" viewBox="0 0 16 16" fill="none" xmlns="http://www.w3.org/2000/svg" aria-hidden="true">'
+        '<circle cx="8" cy="8" r="6" stroke="currentColor" stroke-width="1.6"/>'
+        '<path d="M5.4 8.2L7.2 10L10.8 6.4" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"/>'
+        "</svg>"
+    )
+    ico_err = (
+        '<svg width="12" height="12" viewBox="0 0 16 16" fill="none" xmlns="http://www.w3.org/2000/svg" aria-hidden="true">'
+        '<circle cx="8" cy="8" r="6" stroke="currentColor" stroke-width="1.6"/>'
+        '<path d="M5.8 5.8L10.2 10.2M10.2 5.8L5.8 10.2" stroke="currentColor" stroke-width="1.6" stroke-linecap="round"/>'
+        "</svg>"
+    )
+    ico_doc = (
+        '<svg width="12" height="12" viewBox="0 0 16 16" fill="none" xmlns="http://www.w3.org/2000/svg" aria-hidden="true">'
+        '<path d="M4 2.5H9.5L12.5 5.5V13.5H4V2.5Z" stroke="currentColor" stroke-width="1.5" stroke-linejoin="round"/>'
+        "</svg>"
+    )
+
     rows_html: list[str] = []
     for _, row in df_filtered.iterrows():
         pid = str(row["ID_Pegawai"])
@@ -1385,37 +1344,40 @@ def render_recap_table(
             else:
                 pot_html = '<span class="af-deduction-zero">0.00%</span>'
         else:
-            chips = '<span class="af-chip af-chip-neutral">Belum dihitung</span>'
+            chips = '<span style="color:#52627A;">-</span>'
             pot_html = '<span style="color:#52627A;">-</span>'
 
         st_text = row_status.get(pid, "Menunggu")
         err_msg = row_error.get(pid)
         if st_text == "Gagal":
             badge_cls = "af-badge-err"
+            badge_ico = ico_err
             badge_label = f"Gagal ({err_msg})" if err_msg else "Gagal"
         elif st_text == "Selesai":
             badge_cls = "af-badge-ok"
+            badge_ico = ico_ok
             badge_label = "Selesai"
         else:
             badge_cls = "af-badge-wait"
+            badge_ico = ico_clock
             badge_label = st_text
 
-        status_html = f'<span class="af-status-badge {badge_cls}">{html.escape(badge_label)}</span>'
+        status_html = f'<span class="af-status-badge {badge_cls}">{badge_ico}{html.escape(badge_label)}</span>'
 
         file_label = download_by_id.get(pid)
         if file_label:
-            doc_html = f'<span class="af-chip af-chip-blue">{html.escape(file_label)}</span>'
+            doc_html = f'<span class="af-chip af-chip-blue">{ico_doc}{html.escape(file_label)}</span>'
         else:
             doc_html = '<span style="color:#52627A;">-</span>'
 
         rows_html.append(
             "<tr>"
-            f'<td><div class="af-emp-name">{nama}</div><div class="af-emp-id">{pid_esc}</div></td>'
+            f'<td><div class="af-emp-name">{nama}</div><div class="af-emp-id" title="{pid_esc}">{pid_esc}</div></td>'
             f'<td data-label="Periode">{periode}</td>'
-            f'<td data-label="Ringkasan">{chips}</td>'
-            f'<td data-label="Total Potongan">{pot_html}</td>'
+            f'<td data-label="H / M / Telat / TA">{chips}</td>'
+            f'<td data-label="Potongan">{pot_html}</td>'
             f'<td data-label="Status">{status_html}</td>'
-            f'<td data-label="Dokumen">{doc_html}</td>'
+            f'<td data-label="File">{doc_html}</td>'
             "</tr>"
         )
 
@@ -1425,10 +1387,10 @@ def render_recap_table(
         "<thead><tr>"
         "<th>Pegawai</th>"
         "<th>Periode</th>"
-        "<th>Hadir / Mangkir / Telat / Tdk Absen</th>"
-        "<th>Total Potongan</th>"
-        "<th>Status Proses</th>"
-        "<th>Dokumen</th>"
+        "<th>H / M / Telat / TA</th>"
+        "<th>Potongan</th>"
+        "<th>Status</th>"
+        "<th>File</th>"
         "</tr></thead>"
         f"<tbody>{''.join(rows_html)}</tbody>"
         "</table></div>"
@@ -1450,7 +1412,7 @@ def run_download_job(target_df: pd.DataFrame, file_type: str) -> None:
             nama_raw = str(row["Nama_Pegawai"])
             nama_safe = nama_raw.replace("/", "-")
             pid = str(row["ID_Pegawai"])
-            status_box.info(f"Mengunduh ({i + 1}/{total}): {nama_raw}...")
+            status_box.info(f"Mengunduh ({i + 1}/{total}): {nama_raw}")
 
             params = {
                 "tgl": row["Tanggal_Akhir"],
@@ -1470,7 +1432,7 @@ def run_download_job(target_df: pd.DataFrame, file_type: str) -> None:
                     )
                     zip_file.writestr(file_name, response.content)
                     success_files.append({"name": file_name, "content": response.content, "id": pid})
-                    download_map[pid] = f"{ext.upper()} Siap"
+                    download_map[pid] = ext.upper()
                     st.session_state.row_status[pid] = "Selesai"
                     st.session_state.row_error.pop(pid, None)
                 else:
@@ -1493,15 +1455,11 @@ def run_download_job(target_df: pd.DataFrame, file_type: str) -> None:
     st.session_state.last_run_errors = errors
 
     if errors and not success_files:
-        status_box.error(
-            f"Semua unduhan gagal ({len(errors)} pegawai). Periksa koneksi ke teko-cak.surabaya.go.id atau ID Pegawai."
-        )
+        status_box.error(f"Unduhan gagal ({len(errors)} pegawai). Periksa URL server atau ID Pegawai.")
     elif errors:
-        status_box.warning(
-            f"Unduhan selesai dengan catatan: {len(success_files)} berhasil, {len(errors)} gagal."
-        )
+        status_box.warning(f"Selesai: {len(success_files)} berhasil, {len(errors)} gagal.")
     else:
-        status_box.success(f"Berhasil mengunduh {len(success_files)} file {file_type.upper()}.")
+        status_box.success(f"{len(success_files)} file {file_type.upper()} siap diunduh.")
 
 
 def run_deduction_job(target_df: pd.DataFrame) -> None:
@@ -1514,7 +1472,7 @@ def run_deduction_job(target_df: pd.DataFrame) -> None:
     for i, (_, row) in enumerate(target_df.iterrows()):
         nama_raw = str(row["Nama_Pegawai"])
         pid = str(row["ID_Pegawai"])
-        status_box.info(f"Memproses potongan ({i + 1}/{total}): {nama_raw}...")
+        status_box.info(f"Menghitung ({i + 1}/{total}): {nama_raw}")
 
         params = {
             "tgl": row["Tanggal_Akhir"],
@@ -1548,11 +1506,9 @@ def run_deduction_job(target_df: pd.DataFrame) -> None:
     st.session_state.last_run_errors = errors
 
     if errors:
-        status_box.warning(
-            f"Perhitungan selesai dengan {len(errors)} error. Periksa baris berstatus Gagal lalu coba ulang."
-        )
+        status_box.warning(f"Selesai dengan {len(errors)} error.")
     else:
-        status_box.success(f"Perhitungan potongan selesai untuk {total} pegawai.")
+        status_box.success(f"Potongan selesai dihitung ({total} pegawai).")
 
 
 def main() -> None:
@@ -1588,7 +1544,7 @@ def main() -> None:
 
     # 2. Hero Summary Banner
     current_file_type = str(st.session_state.get("cfg_file_type", "pdf"))
-    current_process_mode = str(st.session_state.get("cfg_process_mode", "Semua (Bulk)"))
+    current_process_mode = str(st.session_state.get("cfg_process_mode", "Semua"))
     total_antrean = len(queue_df) if queue_df is not None else 0
     selected_count = (
         sum(1 for pid in queue_df["ID_Pegawai"].astype(str) if pid in st.session_state.selected_ids)
@@ -1604,7 +1560,7 @@ def main() -> None:
         employee_stats=employee_stats,
     )
 
-    # 3. Asymmetric 2-Column Workspace (5 : 7 split on desktop, stacked on tablet & mobile)
+    # 3. Asymmetric 2-Column Workspace (5 : 7 split)
     col_left, col_right = st.columns([5, 7], gap="medium")
 
     with col_left:
@@ -1615,21 +1571,19 @@ def main() -> None:
                 '<div class="af-card-head">'
                 '<div class="af-card-title-group">'
                 '<span class="af-card-icon" aria-hidden="true">'
-                '<svg width="18" height="18" viewBox="0 0 20 20" fill="none" xmlns="http://www.w3.org/2000/svg">'
+                '<svg width="16" height="16" viewBox="0 0 20 20" fill="none" xmlns="http://www.w3.org/2000/svg">'
                 '<path d="M10 13V4M10 4L6.5 7.5M10 4L13.5 7.5" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/>'
                 '<path d="M4 13.5V15C4 15.8284 4.67157 16.5 5.5 16.5H14.5C15.3284 16.5 16 15.8284 16 15V13.5" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/>'
                 "</svg></span>"
-                "<div>"
-                '<h2 class="af-card-title">1. Data &amp; Template Pegawai</h2>'
-                '<p class="af-card-sub">Unduh format Excel, isi data pegawai, lalu unggah kembali.</p>'
-                "</div></div></div>",
+                '<h2 class="af-card-title">1. Data Pegawai</h2>'
+                "</div></div>",
                 unsafe_allow_html=True,
             )
 
             btn_col1, btn_col2 = st.columns(2, gap="small")
             with btn_col1:
                 st.download_button(
-                    label="Unduh Template (.xlsx)",
+                    label="Template .xlsx",
                     data=build_template_excel(),
                     file_name="template_absen.xlsx",
                     mime="application/vnd.openxmlformats-officedocument.spreadsheetml.sheet",
@@ -1638,20 +1592,20 @@ def main() -> None:
                 )
             with btn_col2:
                 if st.button(
-                    label="Muat Data Contoh",
+                    label="Data Contoh",
                     use_container_width=True,
                     key="btn_load_sample",
                 ):
                     df_sample, _ = normalize_employee_df(pd.DataFrame(SAMPLE_TEMPLATE_DATA))
                     if df_sample is not None:
-                        load_queue_data(df_sample, "Data Contoh Template (2 pegawai)")
+                        load_queue_data(df_sample, "Data Contoh")
                         st.rerun()
 
             uploaded_file = st.file_uploader(
-                label="Unggah file Excel pegawai (.xlsx / .xls)",
+                label="Unggah Excel pegawai",
                 type=["xlsx", "xls"],
+                label_visibility="collapsed",
                 key=f"excel_uploader_{st.session_state.uploader_nonce}",
-                help="Kolom wajib: Nama_Pegawai, ID_Pegawai, Tanggal_Akhir, Bulan, Tahun",
             )
 
             if uploaded_file is not None:
@@ -1668,18 +1622,19 @@ def main() -> None:
                             st.rerun()
                     except Exception as exc:
                         st.session_state.last_upload_sig = sig
-                        st.session_state.upload_error = (
-                            f"File Excel gagal dibaca ({type(exc).__name__}). "
-                            "Pastikan file tidak rusak dan berformat .xlsx atau .xls."
-                        )
+                        st.session_state.upload_error = f"Excel gagal dibaca ({type(exc).__name__})."
 
             if st.session_state.upload_error:
                 st.error(st.session_state.upload_error)
 
             st.markdown(
-                '<p class="af-rule-help" style="min-height:auto;margin-top:4px;">'
-                "Kolom wajib: <strong>Nama_Pegawai, ID_Pegawai, Tanggal_Akhir, Bulan, Tahun</strong>"
-                "</p>",
+                '<div class="af-col-hint">'
+                '<svg width="13" height="13" viewBox="0 0 16 16" fill="none" xmlns="http://www.w3.org/2000/svg" aria-hidden="true">'
+                '<circle cx="8" cy="8" r="6.2" stroke="currentColor" stroke-width="1.5"/>'
+                '<path d="M8 7.2V11.2M8 4.8H8.01" stroke="currentColor" stroke-width="1.6" stroke-linecap="round"/>'
+                "</svg>"
+                "<span>Nama_Pegawai &middot; ID_Pegawai &middot; Tanggal_Akhir &middot; Bulan &middot; Tahun</span>"
+                "</div>",
                 unsafe_allow_html=True,
             )
 
@@ -1687,13 +1642,24 @@ def main() -> None:
                 sample_periods = sorted(
                     {f"{r['Bulan']}/{r['Tahun']}" for _, r in queue_df.iterrows()}
                 )
-                period_str = ", ".join(sample_periods[:3])
-                if len(sample_periods) > 3:
-                    period_str += f" (+{len(sample_periods) - 3})"
+                period_str = ", ".join(sample_periods[:2])
+                if len(sample_periods) > 2:
+                    period_str += f" (+{len(sample_periods) - 2})"
+                ico_src = (
+                    '<svg width="12" height="12" viewBox="0 0 16 16" fill="none" xmlns="http://www.w3.org/2000/svg" aria-hidden="true">'
+                    '<path d="M4 2.5H9.5L12.5 5.5V13.5H4V2.5Z" stroke="currentColor" stroke-width="1.5" stroke-linejoin="round"/>'
+                    "</svg>"
+                )
+                ico_cal = (
+                    '<svg width="12" height="12" viewBox="0 0 16 16" fill="none" xmlns="http://www.w3.org/2000/svg" aria-hidden="true">'
+                    '<rect x="2.5" y="3.5" width="11" height="10" rx="1.8" stroke="currentColor" stroke-width="1.5"/>'
+                    '<path d="M2.5 6.8H13.5M5.5 2V4M10.5 2V4" stroke="currentColor" stroke-width="1.5" stroke-linecap="round"/>'
+                    "</svg>"
+                )
                 st.markdown(
                     '<div class="af-meta-strip">'
-                    f'<span class="af-meta-pill">Sumber: {html.escape(str(st.session_state.queue_source))}</span>'
-                    f'<span class="af-meta-pill">Periode: {html.escape(period_str)}</span>'
+                    f'<span class="af-meta-pill">{ico_src}{html.escape(str(st.session_state.queue_source))}</span>'
+                    f'<span class="af-meta-pill">{ico_cal}{html.escape(period_str)}</span>'
                     "</div>",
                     unsafe_allow_html=True,
                 )
@@ -1705,15 +1671,13 @@ def main() -> None:
                 '<div class="af-card-head">'
                 '<div class="af-card-title-group">'
                 '<span class="af-card-icon af-card-icon--lime" aria-hidden="true">'
-                '<svg width="18" height="18" viewBox="0 0 20 20" fill="none" xmlns="http://www.w3.org/2000/svg">'
+                '<svg width="16" height="16" viewBox="0 0 20 20" fill="none" xmlns="http://www.w3.org/2000/svg">'
                 '<rect x="4" y="3" width="12" height="14" rx="2" stroke="currentColor" stroke-width="1.8"/>'
                 '<path d="M7 7H13M7 10.5H10M7 13.5H13" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/>'
                 "</svg></span>"
-                "<div>"
-                '<h2 class="af-card-title">2. Pengaturan Proses &amp; Rumus Potongan (%)</h2>'
-                '<p class="af-card-sub">Ubah persentase aturan di bawah, hasil potongan langsung terhitung ulang.</p>'
-                "</div></div>"
-                '<span class="af-tag">Auto-Kalkulasi Aktif</span>'
+                '<h2 class="af-card-title">2. Rumus &amp; Proses</h2>'
+                "</div>"
+                '<span class="af-tag">Auto-Hitung</span>'
                 "</div>",
                 unsafe_allow_html=True,
             )
@@ -1722,9 +1686,9 @@ def main() -> None:
             with r_col1:
                 with st.container(border=True):
                     st.markdown('<span class="af-card-inset af-marker-zero"></span>', unsafe_allow_html=True)
-                    st.markdown('<div class="af-rule-label">Mangkir / Hari (%)</div>', unsafe_allow_html=True)
+                    st.markdown('<div class="af-rule-label">Mangkir (%)</div>', unsafe_allow_html=True)
                     st.number_input(
-                        "Mangkir / Hari (%)",
+                        "Mangkir (%)",
                         min_value=0.0,
                         max_value=100.0,
                         value=3.0,
@@ -1733,17 +1697,14 @@ def main() -> None:
                         label_visibility="collapsed",
                         key="rule_mangkir",
                     )
-                    st.markdown(
-                        '<div class="af-rule-help">Ket M pada hari kerja (Senin-Jumat)</div>',
-                        unsafe_allow_html=True,
-                    )
+                    st.markdown('<div class="af-rule-help">Hari kerja (M)</div>', unsafe_allow_html=True)
 
             with r_col2:
                 with st.container(border=True):
                     st.markdown('<span class="af-card-inset af-marker-zero"></span>', unsafe_allow_html=True)
                     st.markdown('<div class="af-rule-label">Tdk Absen (%)</div>', unsafe_allow_html=True)
                     st.number_input(
-                        "Tidak Absen Masuk atau Pulang (%)",
+                        "Tidak Absen (%)",
                         min_value=0.0,
                         max_value=100.0,
                         value=1.5,
@@ -1752,17 +1713,14 @@ def main() -> None:
                         label_visibility="collapsed",
                         key="rule_no_absen",
                     )
-                    st.markdown(
-                        '<div class="af-rule-help">Ket H tanpa jam masuk atau pulang</div>',
-                        unsafe_allow_html=True,
-                    )
+                    st.markdown('<div class="af-rule-help">Masuk / Pulang</div>', unsafe_allow_html=True)
 
             with r_col3:
                 with st.container(border=True):
                     st.markdown('<span class="af-card-inset af-marker-zero"></span>', unsafe_allow_html=True)
-                    st.markdown('<div class="af-rule-label">Telat &gt; 120m (%)</div>', unsafe_allow_html=True)
+                    st.markdown('<div class="af-rule-label">Telat &gt;120m (%)</div>', unsafe_allow_html=True)
                     st.number_input(
-                        "Telat lebih dari 120 Menit (%)",
+                        "Telat lebih dari 120 menit (%)",
                         min_value=0.0,
                         max_value=100.0,
                         value=1.5,
@@ -1771,16 +1729,13 @@ def main() -> None:
                         label_visibility="collapsed",
                         key="rule_telat_gt120",
                     )
-                    st.markdown(
-                        '<div class="af-rule-help">Tier tertinggi keterlambatan</div>',
-                        unsafe_allow_html=True,
-                    )
+                    st.markdown('<div class="af-rule-help">Maks. telat</div>', unsafe_allow_html=True)
 
-            with st.expander("Atur Tier Keterlambatan (1-15m, 16-60m, 61-120m)", expanded=False):
+            with st.expander("Tier Telat (1-15m · 16-60m · 61-120m)", expanded=False):
                 t1, t2, t3 = st.columns(3, gap="small")
                 with t1:
                     st.number_input(
-                        "Telat 1-15m (%)",
+                        "1-15m (%)",
                         min_value=0.0,
                         max_value=100.0,
                         value=0.25,
@@ -1790,7 +1745,7 @@ def main() -> None:
                     )
                 with t2:
                     st.number_input(
-                        "Telat 16-60m (%)",
+                        "16-60m (%)",
                         min_value=0.0,
                         max_value=100.0,
                         value=0.50,
@@ -1800,7 +1755,7 @@ def main() -> None:
                     )
                 with t3:
                     st.number_input(
-                        "Telat 61-120m (%)",
+                        "61-120m (%)",
                         min_value=0.0,
                         max_value=100.0,
                         value=1.00,
@@ -1809,31 +1764,31 @@ def main() -> None:
                         key="rule_telat_61_120",
                     )
 
-            cfg_col1, cfg_col2 = st.columns([1.3, 2.2], gap="small")
+            cfg_col1, cfg_col2, cfg_col3 = st.columns([1.15, 1.55, 2.3], gap="small")
             with cfg_col1:
                 file_type = st.selectbox(
-                    "Format Laporan",
+                    "Format",
                     options=["pdf", "xls"],
                     format_func=lambda x: x.upper(),
                     key="cfg_file_type",
                 )
             with cfg_col2:
                 output_mode = st.selectbox(
-                    "Metode Download",
-                    options=["File ZIP (Rekomendasi)", "Satu per Satu"],
+                    "Metode",
+                    options=["ZIP", "Satu per Satu"],
                     key="cfg_output_mode",
                 )
-
-            process_mode = st.radio(
-                "Target Proses",
-                options=["Semua (Bulk)", "Terpilih (Selective)"],
-                horizontal=True,
-                key="cfg_process_mode",
-            )
+            with cfg_col3:
+                process_mode = st.radio(
+                    "Target",
+                    options=["Semua", "Terpilih"],
+                    horizontal=True,
+                    key="cfg_process_mode",
+                )
 
             target_df = pd.DataFrame()
             if queue_df is not None and not queue_df.empty:
-                if process_mode == "Terpilih (Selective)":
+                if process_mode == "Terpilih":
                     target_df = queue_df[
                         queue_df["ID_Pegawai"].astype(str).isin(st.session_state.selected_ids)
                     ].reset_index(drop=True)
@@ -1844,7 +1799,7 @@ def main() -> None:
             act_col1, act_col2 = st.columns(2, gap="small")
             with act_col1:
                 run_dl = st.button(
-                    label=f"Mulai Unduh {file_type.upper()} ({len(target_df)})" if can_run else f"Mulai Unduh {file_type.upper()}",
+                    label=f"Unduh {file_type.upper()} ({len(target_df)})" if can_run else f"Unduh {file_type.upper()}",
                     type="primary",
                     disabled=not can_run,
                     use_container_width=True,
@@ -1853,16 +1808,14 @@ def main() -> None:
             with act_col2:
                 st.markdown('<span class="af-btn-blue af-marker-zero"></span>', unsafe_allow_html=True)
                 run_calc = st.button(
-                    label=f"Hitung Potongan ({len(target_df)})" if can_run else "Hitung Potongan (%)",
+                    label=f"Hitung Potongan ({len(target_df)})" if can_run else "Hitung Potongan",
                     disabled=not can_run,
                     use_container_width=True,
                     key="btn_start_calc",
                 )
 
-            if queue_df is None or queue_df.empty:
-                st.caption("Unggah file Excel atau klik Muat Data Contoh di panel kiri untuk mengaktifkan proses.")
-            elif not can_run:
-                st.warning("Belum ada pegawai yang dicentang pada mode Terpilih. Centang minimal 1 pegawai di tabel bawah.")
+            if queue_df is not None and not queue_df.empty and not can_run:
+                st.warning("Centang minimal 1 pegawai di tabel bawah.")
 
             if run_dl and can_run:
                 run_download_job(target_df, file_type)
@@ -1873,29 +1826,34 @@ def main() -> None:
                 st.rerun()
 
     # 4. Full-Width Queue & Recap Card
-    st.markdown('<div style="height:0.65rem;"></div>', unsafe_allow_html=True)
+    st.markdown('<div style="height:0.5rem;"></div>', unsafe_allow_html=True)
     with st.container(border=True):
         st.markdown('<span class="af-card-outer af-marker-zero"></span>', unsafe_allow_html=True)
-        q_head_col, q_search_col, q_clear_col = st.columns([5.4, 3.2, 1.8], vertical_alignment="bottom")
+        q_head_col, q_search_col, q_clear_col = st.columns([5.6, 3.2, 1.2], vertical_alignment="center")
         with q_head_col:
+            count_pill = (
+                f'<span class="af-count-tag">{len(queue_df)}</span>'
+                if queue_df is not None and not queue_df.empty
+                else ""
+            )
             st.markdown(
-                '<div>'
-                '<h2 class="af-card-title">Daftar Antrean Pegawai &amp; Rekap Potongan</h2>'
-                '<p class="af-card-sub">Pantau status unduhan, ringkasan kehadiran, dan total persentase potongan per pegawai.</p>'
+                '<div class="af-card-title-group">'
+                '<h2 class="af-card-title">Antrean &amp; Rekap</h2>'
+                f"{count_pill}"
                 "</div>",
                 unsafe_allow_html=True,
             )
         with q_search_col:
             search_query = st.text_input(
                 "Cari pegawai",
-                placeholder="Cari nama atau ID pegawai...",
+                placeholder="Cari nama / ID...",
                 label_visibility="collapsed",
                 key="queue_search",
             )
         with q_clear_col:
             st.markdown('<span class="af-btn-danger af-marker-zero"></span>', unsafe_allow_html=True)
             if st.button(
-                "Bersihkan Data",
+                "Reset",
                 disabled=queue_df is None or queue_df.empty,
                 use_container_width=True,
                 key="btn_clear_queue",
@@ -1906,18 +1864,19 @@ def main() -> None:
         if queue_df is None or queue_df.empty:
             st.markdown(
                 '<div class="af-empty-state">'
-                '<p class="af-empty-title">Antrean pegawai masih kosong</p>'
-                '<p class="af-empty-desc">Unggah file Excel template di panel <strong>1. Data &amp; Template Pegawai</strong>, '
-                "atau klik <strong>Muat Data Contoh</strong> untuk melihat struktur antrean sebelum memproses data operasional.</p>"
+                '<span class="af-empty-ico" aria-hidden="true">'
+                '<svg width="18" height="18" viewBox="0 0 20 20" fill="none" xmlns="http://www.w3.org/2000/svg">'
+                '<rect x="3" y="4" width="14" height="12" rx="2" stroke="currentColor" stroke-width="1.7"/>'
+                '<path d="M3 8.5H17M8.5 8.5V16" stroke="currentColor" stroke-width="1.7"/>'
+                "</svg></span>"
+                '<p class="af-empty-title">Belum ada data pegawai</p>'
+                '<p class="af-empty-desc">Unggah Excel atau klik <strong>Data Contoh</strong>.</p>'
                 "</div>",
                 unsafe_allow_html=True,
             )
         else:
             if st.session_state.last_run_errors:
-                with st.expander(
-                    f"Lihat detail error terakhir ({len(st.session_state.last_run_errors)} pegawai)",
-                    expanded=False,
-                ):
+                with st.expander(f"Error ({len(st.session_state.last_run_errors)})", expanded=False):
                     for err_item in st.session_state.last_run_errors:
                         st.markdown(f"- {err_item}")
 
@@ -1934,14 +1893,14 @@ def main() -> None:
             if df_filtered.empty:
                 st.markdown(
                     '<div class="af-empty-state">'
-                    f'<p class="af-empty-title">Tidak ada pegawai yang cocok dengan "{html.escape(search_query)}"</p>'
-                    '<p class="af-empty-desc">Coba kata kunci nama atau ID pegawai lain, atau kosongkan kolom pencarian untuk menampilkan seluruh antrean.</p>'
+                    f'<p class="af-empty-title">Tidak ditemukan: "{html.escape(search_query)}"</p>'
+                    '<p class="af-empty-desc">Kosongkan pencarian untuk menampilkan semua data.</p>'
                     "</div>",
                     unsafe_allow_html=True,
                 )
             else:
-                if process_mode == "Terpilih (Selective)":
-                    sel_c1, sel_c2, sel_c3 = st.columns([2, 2, 6], vertical_alignment="center")
+                if process_mode == "Terpilih":
+                    sel_c1, sel_c2, sel_c3 = st.columns([1.8, 1.8, 6.4], vertical_alignment="center")
                     with sel_c1:
                         if st.button("Pilih Semua", use_container_width=True, key="btn_select_all"):
                             st.session_state.selected_ids = set(queue_df["ID_Pegawai"].astype(str).tolist())
@@ -1951,9 +1910,7 @@ def main() -> None:
                             st.session_state.selected_ids = set()
                             st.rerun()
                     with sel_c3:
-                        st.caption(
-                            f"Terpilih: {len(st.session_state.selected_ids)} dari {len(queue_df)} pegawai."
-                        )
+                        st.caption(f"{len(st.session_state.selected_ids)} / {len(queue_df)} dipilih")
 
                     editor_df = df_filtered.copy()
                     editor_df.insert(
@@ -1978,10 +1935,10 @@ def main() -> None:
                         disabled=["Nama_Pegawai", "ID_Pegawai", "Periode", "Potongan (%)", "Status"],
                         column_config={
                             "Pilih": st.column_config.CheckboxColumn("Pilih", default=True),
-                            "Nama_Pegawai": st.column_config.TextColumn("Nama Pegawai"),
-                            "ID_Pegawai": st.column_config.TextColumn("ID Pegawai"),
+                            "Nama_Pegawai": st.column_config.TextColumn("Pegawai"),
+                            "ID_Pegawai": st.column_config.TextColumn("ID"),
                             "Periode": st.column_config.TextColumn("Periode"),
-                            "Potongan (%)": st.column_config.NumberColumn("Potongan (%)", format="%.2f%%"),
+                            "Potongan (%)": st.column_config.NumberColumn("Potongan", format="%.2f%%"),
                             "Status": st.column_config.TextColumn("Status"),
                         },
                         key="selective_table_editor",
@@ -2007,11 +1964,11 @@ def main() -> None:
                     )
 
             if st.session_state.download_results:
-                st.markdown('<div style="height:0.75rem;"></div>', unsafe_allow_html=True)
+                st.markdown('<div style="height:0.6rem;"></div>', unsafe_allow_html=True)
                 dl_type = st.session_state.zip_file_type
-                if "File ZIP" in output_mode:
+                if output_mode == "ZIP":
                     st.download_button(
-                        label=f"Download Semua ({len(st.session_state.download_results)} File {dl_type.upper()} dalam ZIP)",
+                        label=f"Unduh ZIP ({len(st.session_state.download_results)} {dl_type.upper()})",
                         data=st.session_state.zip_data,
                         file_name=f"Laporan_Absen_{dl_type}.zip",
                         mime="application/zip",
@@ -2019,10 +1976,10 @@ def main() -> None:
                         key="btn_download_zip_all",
                     )
                 else:
-                    auto_col, hint_col = st.columns([3.5, 6.5], vertical_alignment="center")
+                    auto_col, hint_col = st.columns([3.2, 6.8], vertical_alignment="center")
                     with auto_col:
                         if st.button(
-                            f"Download Semua Otomatis ({len(st.session_state.download_results)} file)",
+                            f"Unduh Semua ({len(st.session_state.download_results)} file)",
                             use_container_width=True,
                             key="btn_auto_dl_each",
                         ):
@@ -2051,19 +2008,16 @@ def main() -> None:
                                 "});</script>",
                                 height=0,
                             )
-                            st.success("Mengunduh file satu per satu dengan jeda 1 detik.")
+                            st.success("Unduhan otomatis dimulai (jeda 1 detik/file).")
                     with hint_col:
-                        st.caption("Jika browser memblokir unduhan otomatis, unduh file secara manual di daftar bawah.")
+                        st.caption("Jika diblokir browser, gunakan daftar unduh manual di bawah.")
 
-                    with st.expander(
-                        f"Daftar File Manual ({len(st.session_state.download_results)} file)",
-                        expanded=True,
-                    ):
+                    with st.expander(f"File Manual ({len(st.session_state.download_results)})", expanded=True):
                         btn_cols = st.columns(2, gap="small")
                         for idx, item in enumerate(st.session_state.download_results):
                             with btn_cols[idx % 2]:
                                 st.download_button(
-                                    label=f"Unduh {item['name']}",
+                                    label=item["name"],
                                     data=item["content"],
                                     file_name=item["name"],
                                     use_container_width=True,
@@ -2071,7 +2025,7 @@ def main() -> None:
                                 )
 
             if st.session_state.raw_attendance:
-                st.markdown('<div style="height:0.65rem;"></div>', unsafe_allow_html=True)
+                st.markdown('<div style="height:0.5rem;"></div>', unsafe_allow_html=True)
                 if daily_details:
                     df_detail_view = pd.DataFrame(daily_details)
                     if query_clean:
@@ -2079,18 +2033,18 @@ def main() -> None:
                             df_detail_view["Nama"].str.lower().str.contains(query_clean, na=False)
                             | df_detail_view["ID_Pegawai"].str.lower().str.contains(query_clean, na=False)
                         ]
-                    with st.expander(f"Rincian Harian Potongan ({len(df_detail_view)} catatan)", expanded=False):
+                    with st.expander(f"Rincian Harian ({len(df_detail_view)})", expanded=False):
                         st.dataframe(
                             df_detail_view[["Nama", "Tanggal", "Hari", "Potongan (%)", "Alasan"]],
                             use_container_width=True,
                             hide_index=True,
                         )
                 else:
-                    st.success("Tidak ada potongan ditemukan untuk pegawai yang sudah diproses.")
+                    st.success("0% potongan untuk semua pegawai yang diproses.")
 
                 if recap_excel_bytes is not None:
                     st.download_button(
-                        label="Download Laporan Rekap Potongan (.xlsx)",
+                        label="Unduh Rekap Excel (.xlsx)",
                         data=recap_excel_bytes,
                         file_name=recap_filename,
                         mime="application/vnd.openxmlformats-officedocument.spreadsheetml.sheet",
