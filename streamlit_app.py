@@ -300,7 +300,7 @@ def inject_styles() -> None:
     st.markdown(
         '<link rel="preconnect" href="https://fonts.googleapis.com">'
         '<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>'
-        '<link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet">',
+        '<link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700&display=swap" rel="stylesheet">',
         unsafe_allow_html=True,
     )
     css = """<style>
@@ -373,7 +373,7 @@ header[data-testid="stHeader"] {
 }
 [data-testid="stWidgetLabel"] p {
     font-size: 0.78rem !important;
-    font-weight: 600 !important;
+    font-weight: 500 !important;
     color: var(--af-ink-secondary) !important;
 }
 [data-testid="stCaptionContainer"] p {
@@ -418,7 +418,7 @@ summary:focus-visible,
 }
 .af-brand-name {
     font-size: 1.12rem;
-    font-weight: 800;
+    font-weight: 700;
     letter-spacing: -0.025em;
     color: var(--af-ink);
 }
@@ -427,7 +427,7 @@ summary:focus-visible,
 }
 .af-brand-sub {
     font-size: 0.74rem;
-    font-weight: 500;
+    font-weight: 400;
     color: var(--af-ink-muted);
 }
 .af-status-chip {
@@ -440,7 +440,7 @@ summary:focus-visible,
     background: var(--af-surface);
     border: 1px solid var(--af-border);
     font-size: 0.82rem;
-    font-weight: 600;
+    font-weight: 500;
     color: var(--af-ink);
     white-space: nowrap;
 }
@@ -484,7 +484,7 @@ summary:focus-visible,
 .af-hero h1 {
     margin: 0 0 6px 0 !important;
     font-size: clamp(1.38rem, 2.2vw, 1.9rem) !important;
-    font-weight: 800 !important;
+    font-weight: 700 !important;
     line-height: 1.15 !important;
     letter-spacing: -0.025em !important;
     color: #FFFFFF !important;
@@ -519,7 +519,7 @@ summary:focus-visible,
 }
 .af-kpi-label {
     font-size: 0.7rem;
-    font-weight: 700;
+    font-weight: 500;
     letter-spacing: 0.04em;
     text-transform: uppercase;
     color: #DCEAFE;
@@ -531,7 +531,7 @@ summary:focus-visible,
 }
 .af-kpi-value {
     font-size: clamp(1.18rem, 1.75vw, 1.52rem);
-    font-weight: 800;
+    font-weight: 700;
     line-height: 1.12;
     color: #FFFFFF;
     font-variant-numeric: tabular-nums;
@@ -543,7 +543,7 @@ summary:focus-visible,
 .af-kpi-sub {
     margin-top: 4px;
     font-size: 0.73rem;
-    font-weight: 500;
+    font-weight: 400;
     color: #DCEAFE;
 }
 [data-testid="stVerticalBlockBorderWrapper"]:has(> div > [data-testid="stVerticalBlock"] > .element-container .af-card-outer),
@@ -594,7 +594,7 @@ summary:focus-visible,
 .af-card-title {
     margin: 0 !important;
     font-size: 0.98rem !important;
-    font-weight: 700 !important;
+    font-weight: 600 !important;
     color: var(--af-ink) !important;
     line-height: 1.25 !important;
 }
@@ -605,7 +605,7 @@ summary:focus-visible,
     padding: 4px 9px;
     border-radius: 7px;
     font-size: 0.72rem;
-    font-weight: 700;
+    font-weight: 500;
     background: var(--af-blue-tint);
     color: #1E40AF;
     white-space: nowrap;
@@ -616,14 +616,14 @@ summary:focus-visible,
     padding: 3px 8px;
     border-radius: 7px;
     font-size: 0.72rem;
-    font-weight: 700;
+    font-weight: 500;
     background: #F1F5F9;
     color: #334155;
     font-variant-numeric: tabular-nums;
 }
 .af-rule-label {
     font-size: 0.78rem;
-    font-weight: 700;
+    font-weight: 500;
     color: var(--af-ink);
     margin-bottom: 2px;
     white-space: nowrap;
@@ -682,7 +682,7 @@ summary:focus-visible,
     color: var(--af-ink) !important;
     border: 1px solid var(--af-border-input) !important;
     border-radius: 9px !important;
-    font-weight: 600 !important;
+    font-weight: 500 !important;
     padding: 0 13px !important;
 }
 [data-testid="stFileUploaderDropzone"] button:hover {
@@ -740,7 +740,7 @@ summary:focus-visible,
     display: flex !important;
     align-items: center !important;
     font-size: 0.82rem !important;
-    font-weight: 600 !important;
+    font-weight: 500 !important;
 }
 [data-testid="stExpander"] svg {
     fill: var(--af-ink-secondary) !important;
@@ -769,7 +769,7 @@ summary:focus-visible,
 .stDownloadButton > button {
     min-height: 44px !important;
     border-radius: 10px !important;
-    font-weight: 700 !important;
+    font-weight: 500 !important;
     font-size: 0.85rem !important;
     padding: 0.45rem 0.9rem !important;
     transition: background-color 150ms ease, border-color 150ms ease;
@@ -801,6 +801,7 @@ summary:focus-visible,
     background-color: var(--af-lime) !important;
     color: var(--af-lime-ink) !important;
     border: 1px solid #65A30D !important;
+    font-weight: 600 !important;
 }
 .stButton > button[kind="primary"] p,
 .stButton > button[data-testid="baseButton-primary"] p,
@@ -818,6 +819,7 @@ summary:focus-visible,
     background-color: var(--af-blue) !important;
     color: #FFFFFF !important;
     border: 1px solid var(--af-blue-dark) !important;
+    font-weight: 600 !important;
 }
 .element-container:has(.af-btn-blue) + .element-container button p,
 .stElementContainer:has(.af-btn-blue) + .stElementContainer button p {
@@ -893,7 +895,7 @@ table.af-table thead th {
     background: var(--af-inset);
     color: var(--af-ink-secondary);
     font-size: 0.71rem;
-    font-weight: 700;
+    font-weight: 500;
     letter-spacing: 0.04em;
     text-transform: uppercase;
     padding: 10px 14px;
@@ -914,7 +916,7 @@ table.af-table tbody tr:hover {
     background: #F8FBFF;
 }
 .af-emp-name {
-    font-weight: 700;
+    font-weight: 500;
     color: var(--af-ink);
     line-height: 1.25;
 }
@@ -939,7 +941,7 @@ table.af-table tbody tr:hover {
     padding: 3px 8px;
     border-radius: 6px;
     font-size: 0.74rem;
-    font-weight: 700;
+    font-weight: 500;
     font-variant-numeric: tabular-nums;
 }
 .af-chip-green { background: var(--af-green-bg); color: var(--af-green); }
@@ -947,11 +949,11 @@ table.af-table tbody tr:hover {
 .af-chip-amber { background: var(--af-amber-bg); color: var(--af-amber); }
 .af-chip-blue { background: var(--af-blue-tint); color: #1E40AF; }
 .af-deduction-val {
-    font-weight: 800;
+    font-weight: 600;
     color: var(--af-red);
 }
 .af-deduction-zero {
-    font-weight: 700;
+    font-weight: 500;
     color: var(--af-green);
 }
 .af-status-badge {
@@ -961,7 +963,7 @@ table.af-table tbody tr:hover {
     padding: 4px 9px;
     border-radius: 8px;
     font-size: 0.74rem;
-    font-weight: 700;
+    font-weight: 500;
     white-space: nowrap;
 }
 .af-badge-wait { background: #F1F5F9; color: #334155; }
@@ -991,7 +993,7 @@ table.af-table tbody tr:hover {
 }
 .af-empty-title {
     font-size: 0.9rem;
-    font-weight: 700;
+    font-weight: 500;
     color: var(--af-ink) !important;
     margin: 0;
 }
@@ -1016,7 +1018,7 @@ table.af-table tbody tr:hover {
     background: var(--af-inset);
     border: 1px solid var(--af-border);
     font-size: 0.74rem;
-    font-weight: 600;
+    font-weight: 500;
     color: var(--af-ink-secondary);
 }
 @media (max-width: 1023px) {
@@ -1118,7 +1120,7 @@ table.af-table tbody tr:hover {
     table.af-table tbody td:not(:first-child)::before {
         content: attr(data-label);
         font-size: 0.7rem;
-        font-weight: 700;
+        font-weight: 500;
         text-transform: uppercase;
         letter-spacing: 0.03em;
         color: var(--af-ink-muted);
@@ -1870,7 +1872,7 @@ def main() -> None:
                 '<path d="M3 8.5H17M8.5 8.5V16" stroke="currentColor" stroke-width="1.7"/>'
                 "</svg></span>"
                 '<p class="af-empty-title">Belum ada data pegawai</p>'
-                '<p class="af-empty-desc">Unggah Excel atau klik <strong>Data Contoh</strong>.</p>'
+                '<p class="af-empty-desc">Unggah Excel atau klik Data Contoh.</p>'
                 "</div>",
                 unsafe_allow_html=True,
             )
