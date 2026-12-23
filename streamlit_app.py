@@ -1582,6 +1582,16 @@ def render_browser_batch_runner(
   const stopBtn = document.getElementById("af-stop");
   let timers = [];
   let running = false;
+  let nextIndex = 0;
+
+  function updateGoLabel() {{
+    const remaining = items.length - nextIndex;
+    if (nextIndex > 0 && remaining > 0) {{
+      goBtn.textContent = "Lanjutkan Sisa (" + remaining + ")";
+    }} else {{
+      goBtn.textContent = "Buka Semua (" + items.length + ")";
+    }}
+  }}
 
   function clearTimers() {{
     timers.forEach((t) => clearTimeout(t));
@@ -1589,6 +1599,7 @@ def render_browser_batch_runner(
     running = false;
     stopBtn.disabled = true;
     goBtn.disabled = false;
+    updateGoLabel();
   }}
 
   function setStatus(text, cls) {{
@@ -1596,53 +1607,78 @@ def render_browser_batch_runner(
     msgEl.className = "status" + (cls ? " " + cls : "");
   }}
 
+  function openItemAt(idx) {{
+    const item = items[idx];
+    const win = window.open(item.url, "_blank");
+    if (!win) {{
+      const opened = nextIndex;
+      const remaining = items.length - nextIndex;
+      clearTimers();
+      if (opened > 0) {{
+        setStatus(
+          opened + "/" + items.length + " terbuka, sisa " + remaining + " diblokir pop-up. Izinkan pop-up di kanan address bar lalu klik Lanjutkan Sisa (" + remaining + ").",
+          "warn"
+        );
+      }} else {{
+        setStatus(
+          "Pop-up diblokir browser. Izinkan pop-up di kanan address bar lalu klik Buka Semua (" + items.length + "), atau klik file di tabel.",
+          "warn"
+        );
+      }}
+      return false;
+    }}
+    try {{ win.opener = null; }} catch (e) {{}}
+    nextIndex = idx + 1;
+    fillEl.style.width = Math.round((nextIndex / items.length) * 100) + "%";
+    if (nextIndex < items.length) {{
+      setStatus("Membuka " + nextIndex + "/" + items.length + ": " + item.name, "");
+    }} else {{
+      nextIndex = 0;
+      clearTimers();
+      setStatus("Selesai membuka " + items.length + " tautan di browser kantor.", "ok");
+    }}
+    return true;
+  }}
+
   function startBatch() {{
     clearTimers();
     if (!items.length) return;
+    const startIdx = nextIndex >= items.length ? 0 : nextIndex;
+    if (startIdx === 0) {{
+      fillEl.style.width = "0%";
+    }}
     running = true;
     stopBtn.disabled = false;
     goBtn.disabled = true;
-    fillEl.style.width = "0%";
 
-    let blocked = false;
-    items.forEach((item, idx) => {{
-      const delay = idx === 0 ? 0 : idx * 1200;
+    if (!openItemAt(startIdx)) return;
+
+    for (let idx = startIdx + 1; idx < items.length; idx++) {{
+      const delay = (idx - startIdx) * 1200;
       const t = setTimeout(() => {{
-        if (!running || blocked) return;
-        const win = window.open(item.url, "_blank", "noopener,noreferrer");
-        if (!win) {{
-          blocked = true;
-          clearTimers();
-          setStatus(
-            "Pop-up diblokir. Izinkan pop-up di address bar lalu klik Buka Semua, atau klik file di tabel.",
-            "warn"
-          );
-          return;
-        }}
-        const done = idx + 1;
-        fillEl.style.width = Math.round((done / items.length) * 100) + "%";
-        if (done < items.length) {{
-          setStatus("Membuka " + done + "/" + items.length + ": " + item.name, "");
-        }} else {{
-          clearTimers();
-          setStatus("Selesai membuka " + items.length + " tautan di browser kantor.", "ok");
-        }}
+        if (!running) return;
+        openItemAt(idx);
       }}, delay);
       timers.push(t);
-    }});
+    }}
   }}
 
   goBtn.addEventListener("click", startBatch);
   stopBtn.addEventListener("click", () => {{
+    const remaining = items.length - nextIndex;
     clearTimers();
-    setStatus("Unduhan otomatis dihentikan. Klik Buka Semua untuk mengulang atau unduh satuan di tabel.", "");
+    if (nextIndex > 0 && remaining > 0) {{
+      setStatus("Dihentikan di " + nextIndex + "/" + items.length + ". Klik Lanjutkan Sisa (" + remaining + ") untuk meneruskan.", "");
+    }} else {{
+      setStatus("Unduhan dihentikan. Klik Buka Semua untuk mengulang atau unduh satuan di tabel.", "");
+    }}
   }});
 
   startBatch();
 </script>
 </body>
 </html>"""
-    components.html(runner_html, height=144)
+    components.html(runner_html, height=148)
 
 
 def run_download_job(target_df: pd.DataFrame, file_type: str) -> None:
