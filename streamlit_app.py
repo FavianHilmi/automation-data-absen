@@ -1520,9 +1520,9 @@ def render_browser_batch_runner(
     gap: 8px;
     flex-wrap: wrap;
   }}
-  button {{
+  button, select {{
     min-height: 38px;
-    padding: 0 13px;
+    padding: 0 12px;
     border-radius: 9px;
     font-family: inherit;
     font-size: 12.5px;
@@ -1532,9 +1532,17 @@ def render_browser_batch_runner(
     background: #FFFFFF;
     color: #0F172A;
   }}
-  button:hover:not(:disabled) {{ background: #F1F5F9; border-color: #1D4ED8; }}
-  button:focus-visible {{ outline: 2px solid #1D4ED8; outline-offset: 2px; }}
-  button:disabled {{ opacity: 0.55; cursor: not-allowed; }}
+  button:hover:not(:disabled), select:hover:not(:disabled) {{ background: #F1F5F9; border-color: #1D4ED8; }}
+  button:focus-visible, select:focus-visible {{ outline: 2px solid #1D4ED8; outline-offset: 2px; }}
+  button:disabled, select:disabled {{ opacity: 0.55; cursor: not-allowed; }}
+  .delay-wrap {{
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+    font-size: 12px;
+    font-weight: 500;
+    color: #475569;
+  }}
   .btn-go {{
     background: #84CC16;
     border-color: #65A30D;
@@ -1555,6 +1563,12 @@ def render_browser_batch_runner(
     background: #1D4ED8;
     transition: width 200ms ease;
   }}
+  @media (max-width: 520px) {{
+    .bar {{ padding: 10px 10px; gap: 8px; }}
+    .actions {{ gap: 6px; }}
+    button, select {{ padding: 0 8px; font-size: 11.5px; min-height: 36px; }}
+    .delay-wrap {{ gap: 4px; font-size: 11.5px; }}
+  }}
   @media (prefers-reduced-motion: reduce) {{
     .fill {{ transition: none; }}
   }}
@@ -1568,6 +1582,14 @@ def render_browser_batch_runner(
       <div id="af-msg" class="status" role="status" aria-live="polite">Memulai unduhan dari browser...</div>
     </div>
     <div class="actions">
+      <label class="delay-wrap" for="af-delay">
+        <span>Jeda</span>
+        <select id="af-delay" aria-label="Jeda antar file">
+          <option value="2000">2 dtk</option>
+          <option value="3000" selected>3 dtk</option>
+          <option value="5000">5 dtk</option>
+        </select>
+      </label>
       <button type="button" id="af-go" class="btn-go">Buka Semua ({total_count})</button>
       <button type="button" id="af-stop" disabled>Hentikan</button>
     </div>
@@ -1580,9 +1602,15 @@ def render_browser_batch_runner(
   const fillEl = document.getElementById("af-fill");
   const goBtn = document.getElementById("af-go");
   const stopBtn = document.getElementById("af-stop");
+  const delaySel = document.getElementById("af-delay");
   let timers = [];
   let running = false;
   let nextIndex = 0;
+
+  function getDelayMs() {{
+    const val = Number(delaySel.value);
+    return Number.isFinite(val) && val >= 2000 ? val : 3000;
+  }}
 
   function updateGoLabel() {{
     const remaining = items.length - nextIndex;
@@ -1599,6 +1627,7 @@ def render_browser_batch_runner(
     running = false;
     stopBtn.disabled = true;
     goBtn.disabled = false;
+    delaySel.disabled = false;
     updateGoLabel();
   }}
 
@@ -1631,7 +1660,8 @@ def render_browser_batch_runner(
     nextIndex = idx + 1;
     fillEl.style.width = Math.round((nextIndex / items.length) * 100) + "%";
     if (nextIndex < items.length) {{
-      setStatus("Membuka " + nextIndex + "/" + items.length + ": " + item.name, "");
+      const sec = Math.round(getDelayMs() / 1000);
+      setStatus("Membuka " + nextIndex + "/" + items.length + ": " + item.name + " (jeda " + sec + "d)", "");
     }} else {{
       nextIndex = 0;
       clearTimers();
@@ -1644,17 +1674,19 @@ def render_browser_batch_runner(
     clearTimers();
     if (!items.length) return;
     const startIdx = nextIndex >= items.length ? 0 : nextIndex;
+    const stepMs = getDelayMs();
     if (startIdx === 0) {{
       fillEl.style.width = "0%";
     }}
     running = true;
     stopBtn.disabled = false;
     goBtn.disabled = true;
+    delaySel.disabled = true;
 
     if (!openItemAt(startIdx)) return;
 
     for (let idx = startIdx + 1; idx < items.length; idx++) {{
-      const delay = (idx - startIdx) * 1200;
+      const delay = (idx - startIdx) * stepMs;
       const t = setTimeout(() => {{
         if (!running) return;
         openItemAt(idx);
@@ -1678,7 +1710,7 @@ def render_browser_batch_runner(
 </script>
 </body>
 </html>"""
-    components.html(runner_html, height=148)
+    components.html(runner_html, height=156)
 
 
 def run_download_job(target_df: pd.DataFrame, file_type: str) -> None:
