@@ -1,7 +1,7 @@
-import base64
 import html
 import io
 import json
+from urllib.parse import urlencode
 import zipfile
 from typing import Any
 
@@ -244,6 +244,19 @@ def build_recap_excel(
     return buf.getvalue()
 
 
+def build_tekocak_url(row: pd.Series, file_type: str | None = None) -> str:
+    params = {
+        "tgl": str(row["Tanggal_Akhir"]),
+        "bulan": str(row["Bulan"]).zfill(2),
+        "tahun": str(row["Tahun"]),
+        "id_instansi": ID_INSTANSI,
+        "id_pegawai": str(row["ID_Pegawai"]),
+    }
+    if file_type:
+        params["type"] = file_type
+    return f"{BASE_URL}?{urlencode(params)}"
+
+
 def init_state() -> None:
     defaults: dict[str, Any] = {
         "queue_df": None,
@@ -255,6 +268,9 @@ def init_state() -> None:
         "download_by_id": {},
         "zip_data": None,
         "zip_file_type": "pdf",
+        "browser_batch": [],
+        "browser_batch_type": "pdf",
+        "browser_batch_nonce": 0,
         "raw_attendance": {},
         "row_status": {},
         "row_error": {},
@@ -275,6 +291,7 @@ def reset_workspace_data() -> None:
     st.session_state.download_results = []
     st.session_state.download_by_id = {}
     st.session_state.zip_data = None
+    st.session_state.browser_batch = []
     st.session_state.raw_attendance = {}
     st.session_state.row_status = {}
     st.session_state.row_error = {}
@@ -290,6 +307,7 @@ def load_queue_data(df: pd.DataFrame, source_label: str) -> None:
     st.session_state.download_results = []
     st.session_state.download_by_id = {}
     st.session_state.zip_data = None
+    st.session_state.browser_batch = []
     st.session_state.raw_attendance = {}
     st.session_state.row_status = {str(pid): "Menunggu" for pid in df["ID_Pegawai"]}
     st.session_state.row_error = {}
@@ -969,6 +987,28 @@ table.af-table tbody tr:hover {
 .af-badge-wait { background: #F1F5F9; color: #334155; }
 .af-badge-ok { background: var(--af-green-bg); color: var(--af-green); }
 .af-badge-err { background: var(--af-red-bg); color: var(--af-red); }
+.af-badge-info { background: var(--af-blue-tint); color: #1E40AF; }
+.af-dl-link {
+    display: inline-flex;
+    align-items: center;
+    gap: 5px;
+    padding: 5px 10px;
+    min-height: 32px;
+    border-radius: 7px;
+    background: var(--af-blue-tint);
+    border: 1px solid #BFDBFE;
+    color: #1E40AF !important;
+    font-size: 0.75rem;
+    font-weight: 500;
+    text-decoration: none !important;
+    white-space: nowrap;
+    transition: background-color 140ms ease, border-color 140ms ease;
+}
+.af-dl-link:hover {
+    background: #DBEAFE;
+    border-color: var(--af-blue);
+    color: #1E3A8A !important;
+}
 .af-empty-state {
     border: 1px dashed var(--af-border-input);
     border-radius: 12px;
@@ -1127,6 +1167,10 @@ table.af-table tbody tr:hover {
         text-align: left;
         flex-shrink: 0;
     }
+    .af-dl-link {
+        min-height: 40px;
+        padding: 7px 12px;
+    }
 }
 @media (prefers-reduced-motion: reduce) {
     *, *::before, *::after {
@@ -1215,6 +1259,7 @@ def render_hero(
     process_mode: str,
     file_type: str,
     downloaded_count: int,
+    downloaded_sub: str,
     employee_stats: dict[str, dict[str, Any]],
 ) -> None:
     if total_antrean == 0:
@@ -1278,7 +1323,7 @@ def render_hero(
         '<div class="af-kpi-card">'
         f'<div class="af-kpi-head"><span class="af-kpi-label">{html.escape(file_type.upper())}</span><span class="af-kpi-ico">{ico_file}</span></div>'
         f'<div class="af-kpi-value af-kpi-value--accent">{downloaded_count}</div>'
-        '<div class="af-kpi-sub">Terunduh</div>'
+        f'<div class="af-kpi-sub">{html.escape(downloaded_sub)}</div>'
         "</div>"
         '<div class="af-kpi-card">'
         f'<div class="af-kpi-head"><span class="af-kpi-label">Potongan</span><span class="af-kpi-ico">{ico_pct}</span></div>'
@@ -1298,6 +1343,8 @@ def render_recap_table(
     download_by_id: dict[str, str],
     row_status: dict[str, str],
     row_error: dict[str, str],
+    output_mode: str,
+    file_type: str,
 ) -> None:
     ico_clock = (
         '<svg width="12" height="12" viewBox="0 0 16 16" fill="none" xmlns="http://www.w3.org/2000/svg" aria-hidden="true">'
@@ -1320,6 +1367,12 @@ def render_recap_table(
     ico_doc = (
         '<svg width="12" height="12" viewBox="0 0 16 16" fill="none" xmlns="http://www.w3.org/2000/svg" aria-hidden="true">'
         '<path d="M4 2.5H9.5L12.5 5.5V13.5H4V2.5Z" stroke="currentColor" stroke-width="1.5" stroke-linejoin="round"/>'
+        "</svg>"
+    )
+    ico_dl = (
+        '<svg width="12" height="12" viewBox="0 0 16 16" fill="none" xmlns="http://www.w3.org/2000/svg" aria-hidden="true">'
+        '<path d="M8 2.8V9.8M8 9.8L5.2 7M8 9.8L10.8 7" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"/>'
+        '<path d="M3 11.2V12.5C3 13 3.4 13.4 3.9 13.4H12.1C12.6 13.4 13 13 13 12.5V11.2" stroke="currentColor" stroke-width="1.6" stroke-linecap="round"/>'
         "</svg>"
     )
 
@@ -1359,6 +1412,10 @@ def render_recap_table(
             badge_cls = "af-badge-ok"
             badge_ico = ico_ok
             badge_label = "Selesai"
+        elif st_text == "Siap Unduh":
+            badge_cls = "af-badge-info"
+            badge_ico = ico_dl
+            badge_label = "Siap Unduh"
         else:
             badge_cls = "af-badge-wait"
             badge_ico = ico_clock
@@ -1366,11 +1423,18 @@ def render_recap_table(
 
         status_html = f'<span class="af-status-badge {badge_cls}">{badge_ico}{html.escape(badge_label)}</span>'
 
-        file_label = download_by_id.get(pid)
-        if file_label:
-            doc_html = f'<span class="af-chip af-chip-blue">{ico_doc}{html.escape(file_label)}</span>'
+        if output_mode == "Browser (Kantor)":
+            direct_url = html.escape(build_tekocak_url(row, file_type), quote=True)
+            doc_html = (
+                f'<a class="af-dl-link" href="{direct_url}" target="_blank" rel="noopener noreferrer">'
+                f"{ico_dl}<span>{html.escape(file_type.upper())}</span></a>"
+            )
         else:
-            doc_html = '<span style="color:#52627A;">-</span>'
+            file_label = download_by_id.get(pid)
+            if file_label:
+                doc_html = f'<span class="af-chip af-chip-blue">{ico_doc}{html.escape(file_label)}</span>'
+            else:
+                doc_html = '<span style="color:#52627A;">-</span>'
 
         rows_html.append(
             "<tr>"
@@ -1398,6 +1462,187 @@ def render_recap_table(
         "</table></div>"
     )
     st.markdown(table_html, unsafe_allow_html=True)
+
+
+def render_browser_batch_runner(
+    batch_items: list[dict[str, str]],
+    file_type: str,
+    nonce: int,
+) -> None:
+    payload = json.dumps(batch_items)
+    ext_label = html.escape(file_type.upper())
+    total_count = len(batch_items)
+
+    runner_html = f"""<!doctype html>
+<html lang="id">
+<head>
+<meta charset="utf-8">
+<style>
+  * {{ box-sizing: border-box; }}
+  body {{
+    margin: 0;
+    padding: 2px;
+    font-family: "Plus Jakarta Sans", system-ui, -apple-system, "Segoe UI", sans-serif;
+    background: transparent;
+    color: #0F172A;
+  }}
+  .bar {{
+    background: #F8FAFD;
+    border: 1px solid #DCE5F2;
+    border-radius: 12px;
+    padding: 12px 14px;
+    display: flex;
+    flex-direction: column;
+    gap: 10px;
+  }}
+  .top {{
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 10px;
+    flex-wrap: wrap;
+  }}
+  .title {{
+    font-size: 13.5px;
+    font-weight: 600;
+    color: #0F172A;
+  }}
+  .status {{
+    font-size: 12.5px;
+    font-weight: 500;
+    color: #475569;
+  }}
+  .status.warn {{ color: #92400E; }}
+  .status.ok {{ color: #166534; }}
+  .actions {{
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    flex-wrap: wrap;
+  }}
+  button {{
+    min-height: 38px;
+    padding: 0 13px;
+    border-radius: 9px;
+    font-family: inherit;
+    font-size: 12.5px;
+    font-weight: 500;
+    cursor: pointer;
+    border: 1px solid #7B8FA6;
+    background: #FFFFFF;
+    color: #0F172A;
+  }}
+  button:hover:not(:disabled) {{ background: #F1F5F9; border-color: #1D4ED8; }}
+  button:focus-visible {{ outline: 2px solid #1D4ED8; outline-offset: 2px; }}
+  button:disabled {{ opacity: 0.55; cursor: not-allowed; }}
+  .btn-go {{
+    background: #84CC16;
+    border-color: #65A30D;
+    color: #0F2406;
+    font-weight: 600;
+  }}
+  .btn-go:hover:not(:disabled) {{ background: #7BC41C; border-color: #4D7C0F; }}
+  .track {{
+    width: 100%;
+    height: 6px;
+    background: #E2E8F0;
+    border-radius: 99px;
+    overflow: hidden;
+  }}
+  .fill {{
+    height: 100%;
+    width: 0%;
+    background: #1D4ED8;
+    transition: width 200ms ease;
+  }}
+  @media (prefers-reduced-motion: reduce) {{
+    .fill {{ transition: none; }}
+  }}
+</style>
+</head>
+<body>
+<div class="bar" data-nonce="{nonce}">
+  <div class="top">
+    <div>
+      <div class="title">Unduh via Browser Kantor ({total_count} {ext_label})</div>
+      <div id="af-msg" class="status" role="status" aria-live="polite">Memulai unduhan dari browser...</div>
+    </div>
+    <div class="actions">
+      <button type="button" id="af-go" class="btn-go">Buka Semua ({total_count})</button>
+      <button type="button" id="af-stop" disabled>Hentikan</button>
+    </div>
+  </div>
+  <div class="track"><div id="af-fill" class="fill"></div></div>
+</div>
+<script>
+  const items = {payload};
+  const msgEl = document.getElementById("af-msg");
+  const fillEl = document.getElementById("af-fill");
+  const goBtn = document.getElementById("af-go");
+  const stopBtn = document.getElementById("af-stop");
+  let timers = [];
+  let running = false;
+
+  function clearTimers() {{
+    timers.forEach((t) => clearTimeout(t));
+    timers = [];
+    running = false;
+    stopBtn.disabled = true;
+    goBtn.disabled = false;
+  }}
+
+  function setStatus(text, cls) {{
+    msgEl.textContent = text;
+    msgEl.className = "status" + (cls ? " " + cls : "");
+  }}
+
+  function startBatch() {{
+    clearTimers();
+    if (!items.length) return;
+    running = true;
+    stopBtn.disabled = false;
+    goBtn.disabled = true;
+    fillEl.style.width = "0%";
+
+    let blocked = false;
+    items.forEach((item, idx) => {{
+      const delay = idx === 0 ? 0 : idx * 1200;
+      const t = setTimeout(() => {{
+        if (!running || blocked) return;
+        const win = window.open(item.url, "_blank", "noopener,noreferrer");
+        if (!win) {{
+          blocked = true;
+          clearTimers();
+          setStatus(
+            "Pop-up diblokir. Izinkan pop-up di address bar lalu klik Buka Semua, atau klik file di tabel.",
+            "warn"
+          );
+          return;
+        }}
+        const done = idx + 1;
+        fillEl.style.width = Math.round((done / items.length) * 100) + "%";
+        if (done < items.length) {{
+          setStatus("Membuka " + done + "/" + items.length + ": " + item.name, "");
+        }} else {{
+          clearTimers();
+          setStatus("Selesai membuka " + items.length + " tautan di browser kantor.", "ok");
+        }}
+      }}, delay);
+      timers.push(t);
+    }});
+  }}
+
+  goBtn.addEventListener("click", startBatch);
+  stopBtn.addEventListener("click", () => {{
+    clearTimers();
+    setStatus("Unduhan otomatis dihentikan. Klik Buka Semua untuk mengulang atau unduh satuan di tabel.", "");
+  }});
+
+  startBatch();
+</script>
+</body>
+</html>"""
+    components.html(runner_html, height=144)
 
 
 def run_download_job(target_df: pd.DataFrame, file_type: str) -> None:
@@ -1546,6 +1791,7 @@ def main() -> None:
 
     # 2. Hero Summary Banner
     current_file_type = str(st.session_state.get("cfg_file_type", "pdf"))
+    current_output_mode = str(st.session_state.get("cfg_output_mode", "Browser (Kantor)"))
     current_process_mode = str(st.session_state.get("cfg_process_mode", "Semua"))
     total_antrean = len(queue_df) if queue_df is not None else 0
     selected_count = (
@@ -1553,12 +1799,19 @@ def main() -> None:
         if queue_df is not None
         else 0
     )
+    if current_output_mode == "Browser (Kantor)":
+        dl_count = len(st.session_state.browser_batch)
+        dl_sub = "Siap Unduh" if dl_count > 0 else "Via Browser"
+    else:
+        dl_count = len(st.session_state.download_results)
+        dl_sub = "Terunduh"
     render_hero(
         total_antrean=total_antrean,
         selected_count=selected_count,
         process_mode=current_process_mode,
         file_type=current_file_type,
-        downloaded_count=len(st.session_state.download_results),
+        downloaded_count=dl_count,
+        downloaded_sub=dl_sub,
         employee_stats=employee_stats,
     )
 
@@ -1766,7 +2019,7 @@ def main() -> None:
                         key="rule_telat_61_120",
                     )
 
-            cfg_col1, cfg_col2, cfg_col3 = st.columns([1.15, 1.55, 2.3], gap="small")
+            cfg_col1, cfg_col2, cfg_col3 = st.columns([1.05, 1.75, 2.2], gap="small")
             with cfg_col1:
                 file_type = st.selectbox(
                     "Format",
@@ -1777,7 +2030,7 @@ def main() -> None:
             with cfg_col2:
                 output_mode = st.selectbox(
                     "Metode",
-                    options=["ZIP", "Satu per Satu"],
+                    options=["Browser (Kantor)", "Server (ZIP)"],
                     key="cfg_output_mode",
                 )
             with cfg_col3:
@@ -1820,8 +2073,26 @@ def main() -> None:
                 st.warning("Centang minimal 1 pegawai di tabel bawah.")
 
             if run_dl and can_run:
-                run_download_job(target_df, file_type)
-                st.rerun()
+                if output_mode == "Browser (Kantor)":
+                    batch_items = [
+                        {
+                            "name": str(r["Nama_Pegawai"]),
+                            "url": build_tekocak_url(r, file_type),
+                        }
+                        for _, r in target_df.iterrows()
+                    ]
+                    st.session_state.browser_batch = batch_items
+                    st.session_state.browser_batch_type = file_type
+                    st.session_state.browser_batch_nonce += 1
+                    for _, r in target_df.iterrows():
+                        pid = str(r["ID_Pegawai"])
+                        st.session_state.row_status[pid] = "Siap Unduh"
+                        st.session_state.row_error.pop(pid, None)
+                    st.rerun()
+                else:
+                    st.session_state.browser_batch = []
+                    run_download_job(target_df, file_type)
+                    st.rerun()
 
             if run_calc and can_run:
                 run_deduction_job(target_df)
@@ -1877,6 +2148,13 @@ def main() -> None:
                 unsafe_allow_html=True,
             )
         else:
+            if output_mode == "Browser (Kantor)" and st.session_state.browser_batch:
+                render_browser_batch_runner(
+                    batch_items=st.session_state.browser_batch,
+                    file_type=st.session_state.browser_batch_type,
+                    nonce=st.session_state.browser_batch_nonce,
+                )
+
             if st.session_state.last_run_errors:
                 with st.expander(f"Error ({len(st.session_state.last_run_errors)})", expanded=False):
                     for err_item in st.session_state.last_run_errors:
@@ -1929,20 +2207,34 @@ def main() -> None:
                     editor_df["Status"] = editor_df["ID_Pegawai"].astype(str).map(
                         lambda pid: st.session_state.row_status.get(pid, "Menunggu")
                     )
+                    editor_df["File"] = editor_df.apply(
+                        lambda r: build_tekocak_url(r, file_type), axis=1
+                    )
+
+                    editor_cols = ["Pilih", "Nama_Pegawai", "ID_Pegawai", "Periode", "Potongan (%)", "Status"]
+                    disabled_cols = ["Nama_Pegawai", "ID_Pegawai", "Periode", "Potongan (%)", "Status"]
+                    col_cfg: dict[str, Any] = {
+                        "Pilih": st.column_config.CheckboxColumn("Pilih", default=True),
+                        "Nama_Pegawai": st.column_config.TextColumn("Pegawai"),
+                        "ID_Pegawai": st.column_config.TextColumn("ID"),
+                        "Periode": st.column_config.TextColumn("Periode"),
+                        "Potongan (%)": st.column_config.NumberColumn("Potongan", format="%.2f%%"),
+                        "Status": st.column_config.TextColumn("Status"),
+                    }
+                    if output_mode == "Browser (Kantor)":
+                        editor_cols.append("File")
+                        disabled_cols.append("File")
+                        col_cfg["File"] = st.column_config.LinkColumn(
+                            "File",
+                            display_text=f"Unduh {file_type.upper()}",
+                        )
 
                     edited = st.data_editor(
-                        editor_df[["Pilih", "Nama_Pegawai", "ID_Pegawai", "Periode", "Potongan (%)", "Status"]],
+                        editor_df[editor_cols],
                         use_container_width=True,
                         hide_index=True,
-                        disabled=["Nama_Pegawai", "ID_Pegawai", "Periode", "Potongan (%)", "Status"],
-                        column_config={
-                            "Pilih": st.column_config.CheckboxColumn("Pilih", default=True),
-                            "Nama_Pegawai": st.column_config.TextColumn("Pegawai"),
-                            "ID_Pegawai": st.column_config.TextColumn("ID"),
-                            "Periode": st.column_config.TextColumn("Periode"),
-                            "Potongan (%)": st.column_config.NumberColumn("Potongan", format="%.2f%%"),
-                            "Status": st.column_config.TextColumn("Status"),
-                        },
+                        disabled=disabled_cols,
+                        column_config=col_cfg,
                         key="selective_table_editor",
                     )
 
@@ -1963,68 +2255,21 @@ def main() -> None:
                         download_by_id=st.session_state.download_by_id,
                         row_status=st.session_state.row_status,
                         row_error=st.session_state.row_error,
+                        output_mode=output_mode,
+                        file_type=file_type,
                     )
 
-            if st.session_state.download_results:
+            if output_mode == "Server (ZIP)" and st.session_state.download_results:
                 st.markdown('<div style="height:0.6rem;"></div>', unsafe_allow_html=True)
                 dl_type = st.session_state.zip_file_type
-                if output_mode == "ZIP":
-                    st.download_button(
-                        label=f"Unduh ZIP ({len(st.session_state.download_results)} {dl_type.upper()})",
-                        data=st.session_state.zip_data,
-                        file_name=f"Laporan_Absen_{dl_type}.zip",
-                        mime="application/zip",
-                        use_container_width=True,
-                        key="btn_download_zip_all",
-                    )
-                else:
-                    auto_col, hint_col = st.columns([3.2, 6.8], vertical_alignment="center")
-                    with auto_col:
-                        if st.button(
-                            f"Unduh Semua ({len(st.session_state.download_results)} file)",
-                            use_container_width=True,
-                            key="btn_auto_dl_each",
-                        ):
-                            mime_type = (
-                                "application/pdf" if dl_type == "pdf" else "application/vnd.ms-excel"
-                            )
-                            js_files = [
-                                {
-                                    "name": item["name"],
-                                    "data": f"data:{mime_type};base64,{base64.b64encode(item['content']).decode()}",
-                                }
-                                for item in st.session_state.download_results
-                            ]
-                            js_payload = json.dumps(js_files)
-                            components.html(
-                                f"<script>const files = {js_payload};"
-                                "files.forEach((file, index) => {"
-                                "setTimeout(() => {"
-                                "const link = document.createElement('a');"
-                                "link.href = file.data;"
-                                "link.download = file.name;"
-                                "document.body.appendChild(link);"
-                                "link.click();"
-                                "document.body.removeChild(link);"
-                                "}, index * 1000);"
-                                "});</script>",
-                                height=0,
-                            )
-                            st.success("Unduhan otomatis dimulai (jeda 1 detik/file).")
-                    with hint_col:
-                        st.caption("Jika diblokir browser, gunakan daftar unduh manual di bawah.")
-
-                    with st.expander(f"File Manual ({len(st.session_state.download_results)})", expanded=True):
-                        btn_cols = st.columns(2, gap="small")
-                        for idx, item in enumerate(st.session_state.download_results):
-                            with btn_cols[idx % 2]:
-                                st.download_button(
-                                    label=item["name"],
-                                    data=item["content"],
-                                    file_name=item["name"],
-                                    use_container_width=True,
-                                    key=f"dl_manual_{idx}_{item['name']}",
-                                )
+                st.download_button(
+                    label=f"Unduh ZIP ({len(st.session_state.download_results)} {dl_type.upper()})",
+                    data=st.session_state.zip_data,
+                    file_name=f"Laporan_Absen_{dl_type}.zip",
+                    mime="application/zip",
+                    use_container_width=True,
+                    key="btn_download_zip_all",
+                )
 
             if st.session_state.raw_attendance:
                 st.markdown('<div style="height:0.5rem;"></div>', unsafe_allow_html=True)
